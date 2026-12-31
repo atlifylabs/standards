@@ -1,34 +1,45 @@
-# Atlify Labs Standards
+# Atlify Standards
 
-The shared engineering constitution, design system, protocol RFCs, product roadmap, and developer tooling for **Atlify Labs** (`atlify.com`).
+> Shared engineering constitution, design systems, protocol RFCs, product roadmap, brand marks, and workspace scripts for Atlify Labs.
 
-## Contents
+[atlify.com](https://atlify.com) · [Roadmap](./ROADMAP.md) · [Relay Status](https://atlify.com/status) · `Apache-2.0`
 
-### Governance & Strategy
-- [`AGENTS.md`](./AGENTS.md): Org-wide engineering, privacy, testing, and AI agent rules
-- [`BRANDING.md`](./BRANDING.md): Two-layer Norwegian naming system & `atlify.com` domain anchoring
-- [`VERSIONING.md`](./VERSIONING.md): 4-layer SemVer/protocol versioning & Trunk-Based Development workflow
-- [`ROADMAP.md`](./ROADMAP.md): Wave 1–4 Atlify product roadmap
+---
 
-### Design System
-- [`design/EINK.md`](./design/EINK.md): E-Ink Mindful Design spec (Mudita Kompakt & monochrome displays)
-- [`design/DESKTOP-GPUI.md`](./design/DESKTOP-GPUI.md): Native Rust desktop design spec (Zed GPUI + GPUI Kit)
-- [`design/MOBILE.md`](./design/MOBILE.md): Cross-platform mobile architecture (E-Ink Android, standard Android, iOS SwiftUI)
-- [`design/WEB.md`](./design/WEB.md): Web standard (SolidJS + Vite, quiet copy voice, zero tracking)
+## Governance & Strategy
 
-### Protocol RFCs
-- [`rfcs/RFC-0001-iroh-transport-and-relays.md`](./rfcs/RFC-0001-iroh-transport-and-relays.md): Iroh 1.7+ transport, ALPN registry, and Atlify relay integration
-- [`rfcs/RFC-0002-identity-and-pairing.md`](./rfcs/RFC-0002-identity-and-pairing.md): Ed25519 identity, `atlify1_...` tickets, and E2E encryption
-- [`rfcs/RFC-0003-releases-and-updates.md`](./rfcs/RFC-0003-releases-and-updates.md): `releases.atlify.com` routing, minisign manifests, and deterministic mobile build numbers
-- [`rfcs/RFC-0004-personal-home-node.md`](./rfcs/RFC-0004-personal-home-node.md): Always-on encrypted personal home node (`heim`) for Raspberry Pi and Lightsail
+| Document | Scope |
+|---|---|
+| [`AGENTS.md`](./AGENTS.md) | Org-wide engineering, privacy, testing, and AI agent rules |
+| [`BRANDING.md`](./BRANDING.md) | Norwegian naming registry, GitHub description format, and `atlify.com` domain anchoring |
+| [`VERSIONING.md`](./VERSIONING.md) | 4-layer SemVer/protocol versioning and Trunk-Based Development workflow |
+| [`ROADMAP.md`](./ROADMAP.md) | Multi-wave product roadmap (`skriv` through `bil`) |
 
-### Templates & Workspace Scripts
-- [`templates/rust-toolchain.toml`](./templates/rust-toolchain.toml) — Org-pinned Rust toolchain for cross-repo `mbx` cache sharing
-- [`templates/gradle-libs.versions.toml`](./templates/gradle-libs.versions.toml) — Standardized Android/Kotlin/Compose version catalog
-- [`scripts/link-local.sh`](./scripts/link-local.sh) — Enable/disable local Cargo `[patch]` links to sibling `../sdk`
-- [`scripts/bump-version.sh`](./scripts/bump-version.sh) — Atomic multi-platform version bumper (Rust + Android `versionCode` + iOS)
-- [`scripts/privacy-scan.sh`](./scripts/privacy-scan.sh) — Git-author, secret, and compiled-binary path-leak scanner
+## Design Systems
+
+| Document | Platform |
+|---|---|
+| [`design/EINK.md`](./design/EINK.md) | E-Ink Mindful Design spec (Mudita Kompakt and monochrome displays) |
+| [`design/DESKTOP-GPUI.md`](./design/DESKTOP-GPUI.md) | Native Rust desktop spec (Zed GPUI + `atlify-gpui`) |
+| [`design/MOBILE.md`](./design/MOBILE.md) | Cross-platform mobile architecture (`com.atlify:*` and `AtlifyKit`) |
+| [`design/WEB.md`](./design/WEB.md) | SolidJS web standard (`@atlify/ui`), quiet copy voice, and editorial screenshot rules |
+| [`design/README-STANDARD.md`](./design/README-STANDARD.md) | Canonical developer-oriented Markdown design standard |
+
+## Protocol RFCs
+
+| RFC | Topic |
+|---|---|
+| [`RFC-0001`](./rfcs/RFC-0001-iroh-transport-and-relays.md) | Iroh 1.7+ transport, ALPN registry, and Atlify relay integration |
+| [`RFC-0002`](./rfcs/RFC-0002-identity-and-pairing.md) | Ed25519 identity, `atlify1_...` tickets, and end-to-end encryption |
+| [`RFC-0003`](./rfcs/RFC-0003-releases-and-updates.md) | `releases.atlify.com` routing, minisign manifests, and deterministic mobile build numbers |
+| [`RFC-0004`](./rfcs/RFC-0004-personal-home-node.md) | Always-on encrypted personal home node (`heim`) for Raspberry Pi and Lightsail |
+
+## Brand Assets & Scripts
+
+- `assets/logos/`: Monochrome geometric SVGs (`atlify.svg`, `skriv.svg`, `tavle.svg`, `lytt.svg`, `heim.svg`, `gnist.svg`, `hvisk.svg`) and 512px GitHub avatar PNGs (`atlify-avatar-dark.png`, `atlify-avatar-light.png`).
+- `templates/`: Pinned `rust-toolchain.toml` (`1.100.1`) and `gradle-libs.versions.toml`.
+- `scripts/`: `link-local.sh`, `bump-version.sh`, and `privacy-scan.sh`.
 
 ## License
 
-Apache-2.0 — see [LICENSE](./LICENSE).
+Apache-2.0. See [LICENSE](./LICENSE).

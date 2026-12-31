@@ -1,19 +1,27 @@
 # Atlify Web Design & Engineering Standard (SolidJS)
 
-All public Atlify web properties (`atlify.com`, product landing pages, and dashboards going forward) are built with **SolidJS** (`solid-js` + Vite), not React or Next.js.
+All Atlify web properties (`atlify.com`, product pages, `/status`, and companion web views) are built with **SolidJS** (`solid-js` + Vite + Tailwind CSS v4), never React or Next.js.
 
-## Why SolidJS
+## Platform Component Parity (`@atlify/ui`)
 
-- Fine-grained reactivity compiles directly to minimal DOM updates with no Virtual DOM overhead.
-- Tiny production JavaScript bundles that load fast even on slow mobile links and E-Ink browsers.
-- Clean static output with lightweight Vercel Web Functions only when server routing is required (such as `api/releases/`).
+Just as Atlify shares native UI components per OS across `sdk` (`atlify-gpui`), `android` (`com.atlify:eink-ui` and `com.atlify:ui`), and `apple` (`AtlifyKit`), **`atlifylabs/web`** exports the shared SolidJS design system in **`packages/ui` (`@atlify/ui`)**:
 
-## Visual & Copy Standards
+| Platform Repo | Shared UI Package | Target |
+|---|---|---|
+| `atlifylabs/sdk` | `atlify-gpui` | Native Desktop (Windows, macOS, Linux) |
+| `atlifylabs/android` | `com.atlify:eink-ui`, `com.atlify:ui` | E-Ink Android (MMD) & Standard Android (Material 3) |
+| `atlifylabs/apple` | `AtlifyKit` | iOS & macOS SwiftUI |
+| `atlifylabs/web` | `@atlify/ui` (`packages/ui`) | SolidJS Web apps & dashboards |
+
+`@atlify/ui` owns the canonical web tokens (`tokens.css`), geometric SVG marks (`LogoMark`), `ThemeToggle`, `Button`, `Card`, `Badge`, `SegmentedControl`, `SectionHeader`, `StatusPill`, and `CodeBlock`.
+
+## Visual, Copy & Screenshot Craft
 
 - **Palette:** Quiet monochrome matching `atlify-gpui` (white/near-black canvas, subtle elevated surface, `1px` hairlines, restrained semantic green/blue/amber/red status dots). Always support System, Light, and Dark modes with zero flash on load.
-- **Typography:** Geist (UI) and Geist Mono (versions, commands, protocols, technical metadata).
-- **Voice & Copy:** Write like a calm engineer explaining a well-made tool to another person.
-  - Prefer short, direct sentences and plain periods.
-  - Avoid em dashes (`—`), exclamation-mark hype, buzzwords, and internal development metaphors.
-  - State concretely what the app does, what stays local, and what leaves the device.
-- **Privacy:** Zero analytics scripts, zero tracking cookies, zero third-party ad/telemetry beacons.
+- **Typography:** Geist (UI) and Geist Mono (versions, commands, protocols, metadata).
+- **Voice & Copy:** Write like a calm engineer explaining a well-made tool to another person. Prefer short, direct sentences and plain periods. Avoid em dashes, exclamation-mark hype, buzzwords, and internal metaphors.
+- **Editorial Screenshots (Never Dump):**
+  - Never dump a raw wall of 10+ screenshots onto a page. Curate 1 primary hero moment plus 2–3 intentional feature spotlights with clear explanations, placing additional screens behind an optional collapsed drawer.
+  - For apps with Light and Dark modes (desktop GPUI and standard mobile), always show real paired Light and Dark screenshots with a clean comparison control.
+  - Never fake dark mode with CSS frame/border toggles around static E-Ink screenshots. Present E-Ink screens inside minimalist matte hardware bezels; if an app supports dark mode, capture real dark-mode screenshots from the app itself.
+- **Privacy:** Zero analytics scripts, zero tracking cookies, zero third-party beacons.
