@@ -45,6 +45,7 @@ Expected sibling directory layout:
 ├── skriv/
 ├── tavle/
 ├── lytt/
+├── heim/
 ├── gnist/
 └── hvisk/
 ```
@@ -52,6 +53,8 @@ Expected sibling directory layout:
 - **Rust live-linking:** Run `../standards/scripts/link-local.sh on` inside an app repo to patch `atlifylabs/sdk` to `../sdk/crates/*` via a gitignored `.cargo/config.toml`. Run `link-local.sh off` before verifying locked tag builds.
 - **Android live-linking:** `apps/android/settings.gradle.kts` auto-attaches `includeBuild("../../../android")` locally when `CI` is unset.
 - **Cross-repo merge order:** Always merge and tag `sdk` / `android` / `apple` *first* (`vX.Y.Z`), then open the app PR bumping to that pinned tag. Apps never depend on floating `main` branches in CI.
+- **Web stack:** All Atlify web apps use **SolidJS + Vite** (`design/WEB.md`). Do not use Next.js or React.
+- **Public copy voice:** Write plain, direct sentences without em dashes (`—`) or hype. Describe concretely what the software does.
 
 ## 5. Hardware & Live-Device Safety
 

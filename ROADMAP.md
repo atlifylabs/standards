@@ -1,6 +1,6 @@
-# Atlify Labs — SaaS for Humans Roadmap
+# Atlify Labs Roadmap
 
-Our mission is to replace centralized, account-gated, telemetry-heavy SaaS with fast, transparent, offline-first open-source software written in Rust and connected peer-to-peer over Iroh.
+Atlify builds **the interconnected OS for humans**: open-source, offline-first software written in Rust and synced peer-to-peer over Iroh across E-Ink phones, desktops, mobile devices, and your own always-on home node.
 
 Every product below shares the same 4-layer platform stack:
 1. **Transport & Identity (`atlify-net`, `atlify-identity`, `atlifylabs/relay`)**
@@ -19,7 +19,8 @@ Every product below shares the same 4-layer platform stack:
 - [x] Shared Android library for E-Ink & standard Android (`atlifylabs/android` `v0.1.0`)
 - [x] Shared SwiftUI package for iOS (`atlifylabs/apple` `v0.1.0`)
 - [x] **Logo & Brand Mark** — crisp, E-Ink-native monochrome marks (`standards/assets/logos/*.svg`)
-- [x] **Official Website (`atlifylabs/web` → `atlify.com`)** — deployed via Vercel CLI to `atlify.com` with RFC-0003 release router
+- [x] **Official Website (`atlifylabs/web` -> `atlify.com`)** — SolidJS + Vite deployed via Vercel CLI to `atlify.com` with RFC-0003 release router
+- [x] **Always-On Home Node (`atlifylabs/heim`)** — encrypted blind replica & blob sync daemon for Raspberry Pi or Lightsail (`RFC-0004`)
 
 ---
 
@@ -27,11 +28,12 @@ Every product below shares the same 4-layer platform stack:
 
 | Product | Meaning | Replaces | Target Stack |
 |---|---|---|---|
-| **`skriv`** | *write* | Cloud SMS / Phone Link | Showcase vertical repo: Iroh 1.7 + Loro CRDT + `atlify-gpui` + `com.atlify:eink-ui` |
-| **`tavle`** | *board* | Slack / Linear / Agent SaaS | Causal-DAG P2P collaboration for humans & AI agents (Desktop, CLI, iOS, Android) |
-| **`lytt`** | *listen* | Spotify / Apple Podcasts | Ground-up Iroh + `iroh-blobs` rewrite of Ferry (E-Ink Android, Desktop, standard Android, iOS) |
-| **`gnist`** | *spark* | Tesla Cloud App | Offline-first BLE Vehicle Command Protocol key & E-Ink remote (evolving from Calm Car) |
-| **`hvisk`** | *whisper* | Heavy Signal clients | E-Ink Signal client (`GPL-3.0`, evolving from Still) |
+| **`skriv`** | *write* | Cloud SMS / Phone Link | E-Ink SMS & MMS synced peer-to-peer to desktop GPUI with live Loro draft handoff |
+| **`tavle`** | *board* | Slack / Linear / Agent SaaS | Causal-DAG P2P workspace for humans and AI agents (Desktop, CLI, iOS, Android) |
+| **`lytt`** | *listen* | Spotify / Apple Podcasts | Full cross-device music & podcast player with synced queues, playlists, playback handoff, and Iroh blob sync |
+| **`heim`** | *home* | iCloud / Proprietary Sync Clouds | Always-on encrypted home node for Raspberry Pi or Lightsail keeping every Atlify app in sync while devices sleep |
+| **`gnist`** | *spark* | Tesla Cloud App | Offline-first BLE Vehicle Command Protocol key and E-Ink remote |
+| **`hvisk`** | *whisper* | Heavy Signal clients | E-Ink Signal client (`GPL-3.0`) |
 
 ---
 

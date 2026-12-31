@@ -21,7 +21,8 @@ Atlify builds calm, transparent, offline-first replacements for everyday SaaS. O
 |---|---|---|---|---|---|
 | **`skriv`** | *write* / written note | Messages *(or Skriv)* | SMS/MMS + P2P Desktop | `Apache-2.0` | `com.atlify.skriv` |
 | **`tavle`** | *board / slate* | Board | P2P Agent & Human Workspace | `Apache-2.0` | `com.atlify.tavle` |
-| **`lytt`** | *listen* | Music *(or Audio)* | Offline-First Music & Podcasts | `Apache-2.0` | `com.atlify.lytt` |
+| **`lytt`** | *listen* | Music *(or Audio)* | Cross-Device Music & Podcast Player | `Apache-2.0` | `com.atlify.lytt` |
+| **`heim`** | *home* | — *(headless daemon)* | Always-On Encrypted Home Node (Pi / Lightsail) | `Apache-2.0` | — |
 | **`gnist`** | *spark* | Car | Offline BLE Tesla Phone Key | `Apache-2.0` | `com.kongeskog.car` *(live continuity)* |
 | **`hvisk`** | *whisper* | Signal *(or Hvisk)* | E-Ink Signal Client | `GPL-3.0` | `com.kongeskog.still` *(live Device 1 continuity)* |
 
