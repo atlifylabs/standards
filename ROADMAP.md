@@ -10,16 +10,16 @@ Every product below shares the same 4-layer platform stack:
 
 ---
 
-## Wave 0 — Platform Foundation (In Progress)
+## Wave 0 — Platform Foundation (Complete)
 
 - [x] GitHub organization live (`github.com/atlifylabs`)
 - [x] Dual-region Iroh 1.7 relay cluster & zero-inbound status dashboard (`atlifylabs/relay`, `status.atlify.com`)
 - [x] Org standards, reusable `mbx`-cached CI/release workflows (`atlifylabs/.github`, `atlifylabs/standards`)
-- [ ] Shared Rust SDK workspace (`atlifylabs/sdk`)
-- [ ] Shared Android library for E-Ink & standard Android (`atlifylabs/android`)
-- [ ] Shared SwiftUI package for iOS (`atlifylabs/apple`)
-- [ ] **Logo & Brand Mark** — crisp, E-Ink-native monochrome mark for Atlify Labs and product icons *(after design standards are finalized)*
-- [ ] **Official Website (`atlifylabs/web` → `atlify.com`)** — clean, fast site built strictly to Atlify design standards (Geist + Geist Mono, quiet monochrome Light/Dark/System, live relay status, app showcase, docs, and `releases.atlify.com` update manifest router), deployed via **Vercel CLI** to `atlify.com`
+- [x] Shared Rust SDK workspace (`atlifylabs/sdk` `v0.1.0`)
+- [x] Shared Android library for E-Ink & standard Android (`atlifylabs/android` `v0.1.0`)
+- [x] Shared SwiftUI package for iOS (`atlifylabs/apple` `v0.1.0`)
+- [x] **Logo & Brand Mark** — crisp, E-Ink-native monochrome marks (`standards/assets/logos/*.svg`)
+- [x] **Official Website (`atlifylabs/web` → `atlify.com`)** — deployed via Vercel CLI to `atlify.com` with RFC-0003 release router
 
 ---
 
