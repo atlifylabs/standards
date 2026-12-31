@@ -1,4 +1,4 @@
-# Atlify Labs: README Design Standard
+# Atlify: README Design Standard
 
 Repository READMEs are **developer-oriented**, **beautifully structured**, and follow the exact same calm, intentional design language as our apps and website.
 

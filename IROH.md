@@ -1,4 +1,4 @@
-# Atlify Labs — Iroh 1.7 Engineering Guide & Checklist
+# Atlify — Iroh 1.7 Engineering Guide & Checklist
 
 Concise org-wide guide for building and maintaining peer-to-peer services on **Iroh 1.7+** across `atlifylabs` repositories (`sdk`, `skriv`, `tavle`, `lytt`, `heim`, `relay`).
 Formal specifications live in [`RFC-0001`](./rfcs/RFC-0001-iroh-transport-and-relays.md), [`RFC-0002`](./rfcs/RFC-0002-identity-and-pairing.md), and [`RFC-0004`](./rfcs/RFC-0004-personal-home-node.md).

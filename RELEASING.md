@@ -1,4 +1,4 @@
-# Atlify Labs — Release Engineering Runbook
+# Atlify — Release Engineering Runbook
 
 This document is the single operational playbook for cutting, signing, publishing, and verifying releases across every repository in `atlifylabs`.
 For versioning rules see [`VERSIONING.md`](./VERSIONING.md); for update-manifest architecture see [`RFC-0003`](./rfcs/RFC-0003-releases-and-updates.md).

@@ -1,6 +1,6 @@
 # Atlify Standards
 
-> Shared engineering constitution, design systems, protocol RFCs, product roadmap, brand marks, and workspace scripts for Atlify Labs.
+> Shared engineering constitution, design systems, protocol RFCs, product roadmap, brand marks, and workspace scripts for Atlify.
 
 [atlify.com](https://atlify.com) · [Roadmap](./ROADMAP.md) · [Relay Status](https://atlify.com/status) · `Apache-2.0`
 

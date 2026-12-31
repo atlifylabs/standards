@@ -1,4 +1,4 @@
-# Atlify Labs: Naming & Brand Guide
+# Atlify: Naming & Brand Guide
 
 ## Philosophy
 
@@ -62,4 +62,4 @@ Never hardcode `github.com/atlifylabs/...` into compiled apps or wire protocols.
 ## Visual Identity & Logo
 
 - **Master Mark (`assets/logos/atlify.svg`, Hex Node):** Isometric hexagonal `@` mesh enclosing a central peer core, rendered from pure strokes (`currentColor`, zero gradients or grey fills) so it scales cleanly from 16px favicons to 512px avatars (`atlify-avatar-dark.png`, `atlify-avatar-light.png`) for GitHub, `x.com/atlify`, and E-Ink displays.
-- **Public Attribution:** All public authorship, Git commits, signing certificates, and community listings use the **`kongeskog`** / **Atlify Labs** identity exclusively.
+- **Public Attribution:** All public authorship, Git commits, signing certificates, and community listings use the **`kongeskog`** / **Atlify** identity exclusively.

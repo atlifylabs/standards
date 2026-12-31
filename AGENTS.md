@@ -1,4 +1,4 @@
-# Atlify Labs — Unified Agent & Local Development Guide
+# Atlify — Unified Agent & Local Development Guide
 
 This document is the canonical engineering playbook for all repositories in `atlifylabs`.
 Visual design tokens, component rules, and E-Ink/web conventions live in [`DESIGN.md`](./DESIGN.md).

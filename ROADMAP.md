@@ -1,4 +1,4 @@
-# Atlify Labs Roadmap
+# Atlify Roadmap
 
 Atlify builds **the interconnected OS for humans**: open-source, offline-first software written in Rust and synced peer-to-peer over Iroh across E-Ink phones, desktops, mobile devices, and your own always-on home node.
 
