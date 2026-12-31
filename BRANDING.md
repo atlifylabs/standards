@@ -43,3 +43,9 @@ Never hardcode `github.com/atlifylabs/...` into compiled apps or wire protocols.
 | Rust crate names | `atlify-*` (platform), `<slug>-*` (product) |
 | Android / Maven coordinates | `com.atlify:*` (platform), `com.atlify.<slug>` (new apps) |
 | Swift Package | `AtlifyKit` |
+
+## Visual Identity, Logo & Web Presence
+
+- **Logo & App Marks *(queued after Design Standards lock)*:** Clean geometric monochrome SVG mark that renders crisply at `16px` favicon, `512px` macOS/Windows icons, and pure `#000000`/`#FFFFFF` E-Ink splash/launcher screens without gradients or grey fills.
+- **Official Website (`atlifylabs/web` → `atlify.com`):** Deployed via **Vercel CLI** to `atlify.com`. Follows the exact Atlify design language (Geist + Geist Mono, hairline borders, quiet monochrome Light/Dark/System, zero tracking/analytics) and also hosts the `releases.atlify.com/<slug>/latest.json` redirect router.
+- **Public Attribution:** All public authorship, Git commits, signing certificates, and community listings use the **`kongeskog`** / **Atlify Labs** identity exclusively.
