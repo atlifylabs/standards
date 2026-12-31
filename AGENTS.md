@@ -1,65 +1,71 @@
-# Atlify Labs — Org-Wide Engineering & Agent Rules
+# Atlify Labs — Unified Agent & Local Development Guide
 
-These rules apply to **every repository** in `atlifylabs`, for both human contributors and AI coding agents.
+This document is the canonical engineering playbook for all repositories in `atlifylabs`.
+Visual design tokens, component rules, and E-Ink/web conventions live in [`DESIGN.md`](./DESIGN.md).
 
-## 1. Git Identity & Privacy (MANDATORY)
+## 1. Repository Topology
 
-- Author and commit using an anonymous/org-safe Git identity (e.g. `kongeskog <330192975+kongeskog@users.noreply.github.com>`). Never commit personal real names, personal emails, or local home paths (`/home/<user>/`, `/Users/<user>/`).
-- Always build release binaries and native `.so`/`.dylib` artifacts with path remapping:
-  - Rust: `RUSTFLAGS="--remap-path-prefix=$HOME=/build"` (Windows: `--remap-path-prefix=$USERPROFILE=/build`)
-  - C/C++: `-ffile-prefix-map=$HOME=/build`
-- **Never commit secrets**: no keystores (`*.keystore`, `*.jks`), `keystore.properties`, `local.properties`, `.env.local`, private `.pem` keys, or `ATLIFY_RELAY_TOKEN` values.
-- **Never embed relay tokens inside tracked `.so` files**: build checked-in prebuilts with `ATLIFY_RELAY_TOKEN=""`; official CI releases inject the token at release build time.
-- **Zero-PII logging**: never log message bodies, contact names, phone numbers, emails, location coordinates, or key material. Log event types, IDs/hashes, and counts only.
-- Run `../standards/scripts/privacy-scan.sh` before pushing or transferring any repository.
+All repositories live as siblings under a single parent directory (`atlifylabs/`):
 
-## 2. Branching & Parallel Agent Workflow (Trunk-Based Development)
+| Repo | Role | License |
+| --- | --- | --- |
+| `standards` | Canonical `DESIGN.md`, `AGENTS.md`, RFCs, `ROADMAP.md`, brand assets, `scripts/privacy-scan.sh` | Apache-2.0 |
+| `.github` | Reusable GitHub Actions workflows (`rust-ci.yml`, `privacy-scan.yml`) and org profile | Apache-2.0 |
+| `sdk` | Shared Rust crates (`atlify-core`, `atlify-crypto`, `atlify-iroh`, `atlify-sync`, `atlify-gpui`, `atlify-updater`) | Apache-2.0 |
+| `android` | Shared Kotlin/Compose modules (`:core`, `:runtime`, `:scanner`, `:eink-ui`, `:ui`) | Apache-2.0 |
+| `apple` | Shared Swift / SwiftUI packages for macOS & iOS | Apache-2.0 |
+| `web` | `atlify.com` SolidJS + Vite + `@atlify/ui` site, `/status` relay dashboard, Vercel serverless APIs | Apache-2.0 |
+| `relay` | Iroh relay infrastructure (Terraform, systemd, metrics agent) | Apache-2.0 |
+| `skriv` | Write — SMS/MMS E-Ink Android + GPUI desktop sync | Apache-2.0 |
+| `tavle` | Board — P2P human + AI agent workspace (GPUI, CLI, iOS) | Apache-2.0 |
+| `lytt` | Listen — Synced music & podcast player (GPUI + E-Ink Android) | Apache-2.0 |
+| `heim` | Home — Always-on blind encrypted replica daemon (Linux/Pi/Lightsail) | Apache-2.0 |
+| `gnist` | Spark — Offline-first BLE Tesla phone key & E-Ink remote | Apache-2.0 |
+| `hvisk` | Whisper — E-Ink Signal client (`libsignal` + RingRTC) | GPL-3.0 |
 
-- **`main` is the single trunk** and must always remain green and releasable. No `develop` or permanent `release/*` branches.
-- **Agents never push directly to `main`** and never force-push shared branches. Every task opens a short-lived PR from a fresh branch (`feat/<slug>`, `fix/<slug>`, `refactor/<slug>`, `docs/<slug>`, `chore/<slug>`).
-- **Use git worktrees for parallel tasks:**
-  ```bash
-  git worktree add ../wt-<slug> -b feat/<slug> main
-  ```
-- **Squash-and-merge ONLY into `main`** with a Conventional Commit title (`feat(scope): ...`, `fix(scope): ...`).
-- Keep branches short-lived (< 1–2 days; hours for agent tasks). Gate unfinished large features behind Cargo feature flags or runtime toggles.
+### Agent Context Best Practices
+- **Do not duplicate global rules into every crate or repo.** Keep org-wide rules here (`standards/AGENTS.md`) and visual rules in `standards/DESIGN.md`.
+- Only place a short, thin `AGENTS.md` (15–25 lines) in an app or platform repo when that repo has non-obvious local build commands, package IDs, or safety invariants. Individual Rust crates should stay self-documenting in code.
 
-## 3. Build Caching (`mr-boxington` / `mbx`)
+## 2. Mandatory Privacy, Identity & Release Safety
 
-- Run `mbx setup` once locally so compiled Rust and C/C++ outputs are shared automatically across all sibling `atlifylabs/*` repos and git worktrees.
-- Keep `rust-toolchain.toml` synchronized with [`templates/rust-toolchain.toml`](./templates/rust-toolchain.toml) so `mbx` cache hashes match across repositories.
-- In CI, always call `atlifylabs/.github/.github/workflows/rust-ci.yml@v1` (which enables `jdx/mr-boxington-action@v1`).
+1. **Git identity:** Always author and commit as `kongeskog <330192975+kongeskog@users.noreply.github.com>`.
+2. **Zero personal identifiers:** Never write real names, local OS usernames, personal emails, or absolute host home paths into any tracked file, script, doc, binary, or commit message.
+3. **Strip build paths in compiled Rust artifacts:** Always set `RUSTFLAGS="--remap-path-prefix=$HOME=/build"` for release builds.
+4. **Pre-push hygiene scan:** Run `../standards/scripts/privacy-scan.sh .` before pushing any repository.
+5. **Keystores stay untracked:** Never commit `.keystore`, `.jks`, `keystore.properties`, or `local.properties`. If temporarily copied for a local signed device install, always clean them up via shell `trap` and verify `git status --short` is spotless.
+6. **Forum sync guard:** Never trigger `sync-forum.yml` or post to Mudita Forums unless the user explicitly asks.
+7. **Live hardware & DB safety:** Never wipe or alter production encryption keys, Signal Room DB schemas/migrations (`hvisk`), or BLE vehicle keys (`gnist`). Never send live messages to real contacts or live commands to real cars during testing; use Demo modes (`--ez demo true`, `DemoActivity`).
 
-## 4. Multi-Repo Local Development
+## 3. Rust Tooling & CI Rules
 
-Expected sibling directory layout:
+- **Build caching:** Use `mr-boxington` (`mbx`) locally and in CI (`rust-ci.yml`) where configured. Note: `mbx` may hardlink read-only `.rmeta` files into `target/`; if plain `cargo test` hits a read-only `.rmeta` permission error, remove that specific `target/debug/build/<crate>` dir or run via `mbx`.
+- **Formatting & Clippy:** CI enforces `cargo fmt --all -- --check` and `cargo clippy --workspace --all-targets -- -D warnings` on current stable Rust (1.100+, including `collapsible_if`, `needless_character_iteration`, `cloned_ref_to_slice_refs`). Always run both locally before pushing.
+- **BoltFFI version pinning:** `skriv` and `hvisk` pin `boltffi` `0.32.1` in Cargo and CI. Do not run `boltffi 0.33.x` against a `0.32.1` crate (it fails with `carries no crossing from a compiled artifact`). Install `boltffi_cli@0.32.1` in an isolated `--root` when packing locally, and ensure Android Rust targets (`aarch64-linux-android`, `x86_64-linux-android`) are installed on the repo's `rust-toolchain.toml` toolchain.
 
-```text
-~/projects/atlifylabs/
-├── .github/
-├── standards/
-├── sdk/
-├── android/
-├── apple/
-├── relay/
-├── skriv/
-├── tavle/
-├── lytt/
-├── heim/
-├── gnist/
-└── hvisk/
-```
+## 4. Android & E-Ink Compose Rules
 
-- **Rust live-linking:** Run `../standards/scripts/link-local.sh on` inside an app repo to patch `atlifylabs/sdk` to `../sdk/crates/*` via a gitignored `.cargo/config.toml`. Run `link-local.sh off` before verifying locked tag builds.
-- **Android live-linking:** `apps/android/settings.gradle.kts` auto-attaches `includeBuild("../../../android")` locally when `CI` is unset.
-- **Cross-repo merge order:** Always merge and tag `sdk` / `android` / `apple` *first* (`vX.Y.Z`), then open the app PR bumping to that pinned tag. Apps never depend on floating `main` branches in CI.
-- **Web stack:** All Atlify web apps use **SolidJS + Vite** (`design/WEB.md`). Do not use Next.js or React.
-- **Public copy voice:** Write plain, direct sentences without em dashes (`—`) or hype. Describe concretely what the software does.
+- **SDK environment:** Always export `ANDROID_HOME` (and `ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.1.12297006"` when packing Rust FFI). Let system `gradle` resolve JDK 17 automatically.
+- **Mudita MMD Dark Mode gotchas:**
+  - `ThemeMMD` accepts `colorScheme: ColorScheme` directly — pass a complete Light/Dark `ColorScheme` including `primaryContainer`, `onPrimaryContainer`, `secondaryContainer`, `onSecondaryContainer`, `outline`, and `outlineVariant`.
+  - `ButtonDefaultsMMD` hardcodes `Color.Black` for outlined borders — always pass explicit `border = BorderStroke(2.dp, palette.ink)` to `OutlinedButtonMMD`, and explicit `ButtonDefaults.buttonColors(containerColor = palette.ink, contentColor = palette.canvas)` to `ButtonMMD`.
+  - Always set `android:theme="@android:style/Theme.Material.Light.NoActionBar"` on Compose activities so Android never draws an empty system ActionBar above `EinkScreen`.
+  - Support `--ez dark true|false` and `--es theme dark|light|system` in both `onCreate` and `onNewIntent` (with `launchMode="singleTask"` where appropriate) for deterministic screenshot automation.
+  - Keep QR code views strictly black modules over a `#ffffff` padded quiet zone even in Dark mode.
+- **Composite builds (`lytt` -> `android`):** `lytt/apps/android/settings.gradle.kts` includes `../../../android` whenever that sibling directory exists (both locally and in CI).
+- **Signing guard (`skriv`):** Enforce `strictReleaseSigning` only when `-PstrictReleaseSigning` is passed or when CI is building a release APK (`assembleRelease` / `bundleRelease`), never during debug/unit-test CI runs.
 
-## 5. Hardware & Live-Device Safety
+## 5. Web (`atlify.com`) Rules
 
-- **Always install Android test builds with `adb install -r`** (never uninstall without explicit user consent — uninstalling deletes app databases and keys).
-- **Never test destructive hardware/network actions without explicit permission:**
-  - `hvisk` (Signal): never send test messages to real contacts/groups (Note to Self only), and never drop/recreate the Room database.
-  - `gnist` (Tesla BLE key): never send unlock/frunk/start commands to a real vehicle without asking.
-- Test UI changes on real E-Ink hardware (Mudita Kompakt: 480×800, 213 dpi, Android 12 API 31) before calling a release done.
+- **Framework:** SolidJS 1.9 + Vite 6 + Tailwind CSS v4 + `@atlify/ui` (Zaidan / `@kobalte/core@^0.13.12`). Never introduce Next.js or React.
+- **Icon tree-shaking:** Always import `lucide-solid` icons by direct path (`import Copy from "lucide-solid/icons/copy"`), never barrel imports (`from "lucide-solid"`), to keep builds under 1s and ~80 modules.
+- **Theme reactivity:** Subscribe to document `.dark` class changes via `useIsDark()` from `@atlify/ui` for canvas visualizations, SVG diagrams, and themed screenshots.
+- **Deploy & verify:** Run `npm run build` and `privacy-scan.sh` before deploying with `vercel --prod`. Verify live production pages and `/status` APIs after deploy.
+
+## 6. Verification Checklist Before Finishing Any Task
+
+1. Run local unit tests / builds (`cargo fmt`, `cargo clippy -- -D warnings`, `cargo test`, `gradle testReleaseUnitTest`, `npm run build`).
+2. Run `../standards/scripts/privacy-scan.sh <repo>` -> must print `Privacy scan PASSED`.
+3. Verify `git status --short` has no untracked keystores, `.env`, or temp files.
+4. Push to `origin main` and confirm GitHub Actions CI passes (`gh run list` / `gh run watch`).
+5. When changing E-Ink UI, test on the connected Mudita Kompakt (`adb install -r`) and visually inspect Light + Dark captures before calling UI work done.
