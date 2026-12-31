@@ -3,6 +3,7 @@
 This document is the canonical engineering playbook for all repositories in `atlifylabs`.
 Visual design tokens, component rules, and E-Ink/web conventions live in [`DESIGN.md`](./DESIGN.md).
 Iroh 1.7 P2P transport conventions, relay wiring, and mobile/FFI checklists live in [`IROH.md`](./IROH.md).
+The centralized release process, secrets matrix, and tagging checklist live in [`RELEASING.md`](./RELEASING.md).
 
 ## 1. Repository Topology
 
@@ -48,7 +49,7 @@ All repositories live as siblings under a single parent directory (`atlifylabs/`
 
 - **SDK environment:** Always export `ANDROID_HOME` (and `ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.1.12297006"` when packing Rust FFI). Let system `gradle` resolve JDK 17 automatically.
 - **Mudita MMD Dark Mode gotchas:**
-  - `ThemeMMD` accepts `colorScheme: ColorScheme` directly — pass a complete Light/Dark `ColorScheme` including `primaryContainer`, `onPrimaryContainer`, `secondaryContainer`, `onSecondaryContainer`, `outline`, and `outlineVariant`.
+  - `ThemeMMD` accepts `colorScheme: ColorScheme` directly — in Light mode use Mudita's canonical `eInkColorScheme` (`secondary = white`, `tertiary = white`) so `SliderMMD` inactive tracks and outlined controls keep proper contrast; in Dark mode pass the exact monochrome inverse (`primary = white`, `secondary = black`, `tertiary = black`, `outline = white`).
   - `ButtonDefaultsMMD` hardcodes `Color.Black` for outlined borders — always pass explicit `border = BorderStroke(2.dp, palette.ink)` to `OutlinedButtonMMD`, and explicit `ButtonDefaults.buttonColors(containerColor = palette.ink, contentColor = palette.canvas)` to `ButtonMMD`.
   - Always set `android:theme="@android:style/Theme.Material.Light.NoActionBar"` on Compose activities so Android never draws an empty system ActionBar above `EinkScreen`.
   - Support `--ez dark true|false` and `--es theme dark|light|system` in both `onCreate` and `onNewIntent` (with `launchMode="singleTask"` where appropriate) for deterministic screenshot automation.

@@ -13,6 +13,8 @@
 | [`AGENTS.md`](./AGENTS.md) | Org-wide engineering, privacy, testing, and AI agent rules |
 | [`BRANDING.md`](./BRANDING.md) | Norwegian naming registry, GitHub description format, and `atlify.com` domain anchoring |
 | [`VERSIONING.md`](./VERSIONING.md) | 4-layer SemVer/protocol versioning and Trunk-Based Development workflow |
+| [`RELEASING.md`](./RELEASING.md) | Centralized release runbook, per-repo secrets matrix, artifact standards, and CI verification |
+| [`IROH.md`](./IROH.md) | Iroh 1.7+ P2P transport conventions, relay wiring, mDNS LAN discovery, and mobile FFI checklist |
 | [`ROADMAP.md`](./ROADMAP.md) | Multi-wave product roadmap (`skriv` through `bil`) |
 
 ## Design Systems
