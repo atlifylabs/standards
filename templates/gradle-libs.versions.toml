@@ -1,0 +1,27 @@
+[versions]
+agp = "8.7.3"
+kotlin = "2.2.20"
+coroutines = "1.10.2"
+composeBom = "2025.04.01"
+activityCompose = "1.10.1"
+muditaMmd = "1.0.2"
+atlifyAndroid = "0.1.0"
+junit = "4.13.2"
+
+[libraries]
+kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
+androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
+mudita-mmd = { module = "com.mudita:MMD", version.ref = "muditaMmd" }
+atlify-core = { module = "com.atlify:core", version.ref = "atlifyAndroid" }
+atlify-runtime = { module = "com.atlify:runtime", version.ref = "atlifyAndroid" }
+atlify-scanner = { module = "com.atlify:scanner", version.ref = "atlifyAndroid" }
+atlify-eink-ui = { module = "com.atlify:eink-ui", version.ref = "atlifyAndroid" }
+atlify-ui = { module = "com.atlify:ui", version.ref = "atlifyAndroid" }
+junit = { module = "junit:junit", version.ref = "junit" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+android-library = { id = "com.android.library", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
