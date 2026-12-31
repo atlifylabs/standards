@@ -22,6 +22,6 @@ Just as Atlify shares native UI components per OS across `sdk` (`atlify-gpui`), 
 - **Voice & Copy:** Write like a calm engineer explaining a well-made tool to another person. Prefer short, direct sentences and plain periods. Avoid em dashes, exclamation-mark hype, buzzwords, and internal metaphors.
 - **Editorial Screenshots (Never Dump):**
   - Never dump a raw wall of 10+ screenshots onto a page. Curate 1 primary hero moment plus 2–3 intentional feature spotlights with clear explanations, placing additional screens behind an optional collapsed drawer.
-  - For apps with Light and Dark modes (desktop GPUI and standard mobile), always show real paired Light and Dark screenshots with a clean comparison control.
-  - Never fake dark mode with CSS frame/border toggles around static E-Ink screenshots. Present E-Ink screens inside minimalist matte hardware bezels; if an app supports dark mode, capture real dark-mode screenshots from the app itself.
+  - Screenshots follow the site's active Light/Dark theme automatically (via `useIsDark()`), smoothly crossfading between real Light and Dark app captures. Never use gimmicky split-sliders or per-image theme toggles.
+  - All Atlify apps (desktop, standard mobile, and E-Ink) should ship real Light and Dark themes so every showcase screenshot and recording matches the site seamlessly.
 - **Privacy:** Zero analytics scripts, zero tracking cookies, zero third-party beacons.
