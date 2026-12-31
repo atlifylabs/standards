@@ -2,6 +2,7 @@
 
 This document is the canonical engineering playbook for all repositories in `atlifylabs`.
 Visual design tokens, component rules, and E-Ink/web conventions live in [`DESIGN.md`](./DESIGN.md).
+Iroh 1.7 P2P transport conventions, relay wiring, and mobile/FFI checklists live in [`IROH.md`](./IROH.md).
 
 ## 1. Repository Topology
 
@@ -9,7 +10,7 @@ All repositories live as siblings under a single parent directory (`atlifylabs/`
 
 | Repo | Role | License |
 | --- | --- | --- |
-| `standards` | Canonical `DESIGN.md`, `AGENTS.md`, RFCs, `ROADMAP.md`, brand assets, `scripts/privacy-scan.sh` | Apache-2.0 |
+| `standards` | Canonical `DESIGN.md`, `AGENTS.md`, `IROH.md`, RFCs, `ROADMAP.md`, brand assets, `scripts/privacy-scan.sh` | Apache-2.0 |
 | `.github` | Reusable GitHub Actions workflows (`rust-ci.yml`, `privacy-scan.yml`) and org profile | Apache-2.0 |
 | `sdk` | Shared Rust crates (`atlify-core`, `atlify-crypto`, `atlify-iroh`, `atlify-sync`, `atlify-gpui`, `atlify-updater`) | Apache-2.0 |
 | `android` | Shared Kotlin/Compose modules (`:core`, `:runtime`, `:scanner`, `:eink-ui`, `:ui`) | Apache-2.0 |
