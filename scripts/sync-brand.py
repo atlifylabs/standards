@@ -10,7 +10,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 MARKS = ROOT / "standards/assets/logos"
-APPS = ("skriv", "tavle", "lytt", "heim", "gnist", "hvisk")
+APPS = {
+    "skriv": "Write", "tavle": "Board", "lytt": "Listen",
+    "heim": "Home", "gnist": "Spark", "hvisk": "Whisper",
+}
 LAUNCHERS = {
     "skriv": "android/app/src/main/res/drawable/ic_launcher_skriv.xml",
     "lytt": "apps/android/app/src/main/res/drawable/ic_lytt.xml",
@@ -109,7 +112,10 @@ def main():
         header, body = readme.read_text().split("\n", 1)
         name = repo if repo in APPS else "atlify"
         base = f"https://raw.githubusercontent.com/atlifylabs/standards/main/assets/logos/{name}"
-        title = header.split("</picture> ")[-1].removeprefix("# ")
+        if repo in APPS:
+            title = f"{repo.capitalize()} ({APPS[repo]})"
+        else:
+            title = header.split("</picture> ")[-1].removeprefix("# ")
         output(readme, f'# <picture><source media="(prefers-color-scheme: dark)" srcset="{base}-dark.svg">'
                f'<img src="{base}-light.svg" width="40" height="40" align="center" alt=""></picture> {title}\n{body}')
     if args.native:

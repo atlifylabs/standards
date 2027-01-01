@@ -12,17 +12,13 @@ Our naming serves two audiences cleanly:
 ## Repository Naming & Description Standard
 
 - **No org-name stutter:** Repositories live under `atlifylabs/<slug>` (future `atlify/<slug>`), never `atlifylabs/atlify-<slug>`.
-- **GitHub description format for Norwegian product repos:** Always start with the English translation followed by the Norwegian name in parentheses, separated by a middot (`·`):
-  ```text
-  <Translation> (<norwegian>) · <Concise technical description>
-  ```
-  Examples:
-  - `Write (skriv) · Minimal E-Ink SMS & MMS paired peer-to-peer over Iroh 1.7 to a native GPUI desktop client`
-  - `Board (tavle) · Peer-to-peer collaboration workspace for humans and AI agents over Iroh 1.7`
-  - `Listen (lytt) · Cross-device offline-first music and podcast player with synced queues over Iroh 1.7`
-  - `Home (heim) · Always-on encrypted personal home node for Raspberry Pi or Lightsail over Iroh 1.7`
-  - `Spark (gnist) · Offline-first Bluetooth Low Energy Tesla phone key and E-Ink remote`
-  - `Whisper (hvisk) · Minimal monochrome E-Ink Signal client for Mudita Kompakt (GPL-3.0)`
+- **Product names** start with the capitalized Norwegian name, followed by the English meaning in parentheses. Use the pair once in the README heading. Start the GitHub description with the same pair and a middle dot before the summary.
+  - `Skriv (Write) · Minimal E-Ink SMS & MMS paired peer-to-peer over Iroh 1.7 to a native GPUI desktop client`
+  - `Tavle (Board) · Peer-to-peer collaboration workspace for humans and AI agents over Iroh 1.7`
+  - `Lytt (Listen) · Cross-device offline-first music and podcast player with synced queues over Iroh 1.7`
+  - `Heim (Home) · Always-on encrypted personal home node for Raspberry Pi or Lightsail over Iroh 1.7`
+  - `Gnist (Spark) · Offline-first Bluetooth Low Energy Tesla phone key and E-Ink remote`
+  - `Hvisk (Whisper) · Minimal monochrome E-Ink Signal client for Mudita Kompakt (GPL-3.0)`
 - **GitHub homepage URL:** Every product repository links to `https://atlify.com/<slug>`; platform libraries link to `https://atlify.com/#platform`; `relay` links to `https://atlify.com/status`; `web` and `.github` link to `https://atlify.com`.
 
 ## Official Product Registry

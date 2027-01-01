@@ -12,9 +12,9 @@ Repository READMEs are **developer-oriented**, **beautifully structured**, and f
 ## Canonical Template
 
 ~~~~markdown
-# <Project Name>
+# <Product mark> <Norwegian name> (<English meaning>)
 
-> **<Translation>** (*<norwegian>*) · <One crisp sentence explaining what this is and how it works.>
+> <One sentence explaining what the app does.>
 
 [atlify.com/<slug>](https://atlify.com/<slug>) · [Releases](https://github.com/atlifylabs/<slug>/releases/latest) · [Relay Status](https://atlify.com/status) · `Apache-2.0`
 
@@ -41,4 +41,4 @@ Repository READMEs are **developer-oriented**, **beautifully structured**, and f
 Apache-2.0. See [LICENSE](./LICENSE).
 ~~~~
 
-For English-named platform repositories (`sdk`, `android`, `apple`, `web`, `relay`, `standards`), omit the Norwegian translation prefix and start the blockquote directly with the crisp technical summary.
+For example, write `Tavle (Board)` after the product mark. Keep platform and infrastructure titles in English. Start the blockquote with the technical summary.
