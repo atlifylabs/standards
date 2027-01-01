@@ -10,7 +10,7 @@ Repository READMEs are **developer-oriented**, **beautifully structured**, and f
 
 ## Canonical Template
 
-```markdown
+~~~~markdown
 # <Project Name>
 
 > **<Translation>** (*<norwegian>*) · <One crisp sentence explaining what this is and how it works.>
@@ -27,9 +27,9 @@ Repository READMEs are **developer-oriented**, **beautifully structured**, and f
 
 ## Quickstart
 
-\`\`\`bash
+```bash
 # Copy-pasteable build / test / run commands (prefer mbx for Rust)
-\`\`\`
+```
 
 ## Technical Notes
 
@@ -38,6 +38,6 @@ Repository READMEs are **developer-oriented**, **beautifully structured**, and f
 ## License
 
 Apache-2.0. See [LICENSE](./LICENSE).
-```
+~~~~
 
 For English-named platform repositories (`sdk`, `android`, `apple`, `web`, `relay`, `standards`), omit the Norwegian translation prefix and start the blockquote directly with the crisp technical summary.

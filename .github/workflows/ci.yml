@@ -1,0 +1,23 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  standards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: scripts/tests/privacy-scan.sh
+      - run: scripts/tests/bump-version.sh
+      - run: scripts/tests/link-local.sh
+      - name: Scan tracked files and new commits
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          TIP: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: scripts/privacy-scan.sh . --range "$BASE..$TIP"

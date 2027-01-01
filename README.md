@@ -10,9 +10,10 @@
 
 | Document | Scope |
 |---|---|
+| [`WORKSPACE.md`](./WORKSPACE.md) | Repository map, current integrations, release gaps, and cross-repo checks |
 | [`AGENTS.md`](./AGENTS.md) | Org-wide engineering, privacy, testing, and AI agent rules |
 | [`BRANDING.md`](./BRANDING.md) | Norwegian naming registry, GitHub description format, and `atlify.com` domain anchoring |
-| [`VERSIONING.md`](./VERSIONING.md) | 4-layer SemVer/protocol versioning and Trunk-Based Development workflow |
+| [`VERSIONING.md`](./VERSIONING.md) | SemVer/protocol versioning and Trunk-Based Development workflow |
 | [`RELEASING.md`](./RELEASING.md) | Centralized release runbook, per-repo secrets matrix, artifact standards, and CI verification |
 | [`IROH.md`](./IROH.md) | Iroh 1.7+ P2P transport conventions, relay wiring, mDNS LAN discovery, and mobile FFI checklist |
 | [`ROADMAP.md`](./ROADMAP.md) | Multi-wave product roadmap (`skriv` through `bil`) |
@@ -21,6 +22,7 @@
 
 | Document | Platform |
 |---|---|
+| [`DESIGN.md`](./DESIGN.md) | Canonical design tokens and interaction rules |
 | [`design/EINK.md`](./design/EINK.md) | E-Ink Mindful Design spec (Mudita Kompakt and monochrome displays) |
 | [`design/DESKTOP-GPUI.md`](./design/DESKTOP-GPUI.md) | Native Rust desktop spec (Zed GPUI + `atlify-gpui`) |
 | [`design/MOBILE.md`](./design/MOBILE.md) | Cross-platform mobile architecture (`com.atlify:*` and `AtlifyKit`) |
@@ -40,7 +42,7 @@
 
 - `assets/logos/`: Monochrome geometric SVGs (`atlify.svg`, `skriv.svg`, `tavle.svg`, `lytt.svg`, `heim.svg`, `gnist.svg`, `hvisk.svg`) and 512px GitHub avatar PNGs (`atlify-avatar-dark.png`, `atlify-avatar-light.png`).
 - `templates/`: Pinned `rust-toolchain.toml` (`1.100.1`) and `gradle-libs.versions.toml`.
-- `scripts/`: `link-local.sh`, `bump-version.sh`, and `privacy-scan.sh`.
+- `scripts/`: `link-local.sh`, `bump-version.sh`, `check-workspace.py`, and `privacy-scan.sh`.
 
 ## License
 

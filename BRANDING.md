@@ -7,7 +7,7 @@ Atlify builds the interconnected OS for humans: calm, open-source, offline-first
 Our naming serves two audiences cleanly:
 
 1. **Developers & infrastructure:** Plain, immediately legible English (`sdk`, `android`, `apple`, `web`, `relay`, `standards`).
-2. **Human-facing apps:** Short, memorable, ASCII-only Norwegian words paired with plain-English launcher labels on minimalist E-Ink phones.
+2. **Human-facing apps:** Short, memorable, ASCII-only Norwegian words paired with consistent launcher labels on minimalist E-Ink phones.
 
 ## Repository Naming & Description Standard
 
@@ -31,12 +31,12 @@ Our naming serves two audiences cleanly:
 
 | Repo / Brand | Translation | Phone Label | Category | License | Android `applicationId` |
 |---|---|---|---|---|---|
-| **`skriv`** | Write | Messages *(or Skriv)* | SMS/MMS + P2P Desktop | `Apache-2.0` | `com.atlify.skriv` |
-| **`tavle`** | Board | Board | P2P Agent & Human Workspace | `Apache-2.0` | `com.atlify.tavle` |
-| **`lytt`** | Listen | Music *(or Audio)* | Cross-Device Music & Podcast Player | `Apache-2.0` | `com.atlify.lytt` |
+| **`skriv`** | Write | Skriv | SMS/MMS + P2P Desktop | `Apache-2.0` | `com.atlify.skriv` |
+| **`tavle`** | Board | *(no Android build)* | P2P Agent & Human Workspace | `Apache-2.0` | `com.atlify.tavle` *(reserved)* |
+| **`lytt`** | Listen | Lytt | Cross-Device Music & Podcast Player | `Apache-2.0` | `com.atlify.lytt` |
 | **`heim`** | Home | *(headless daemon)* | Always-On Encrypted Home Node | `Apache-2.0` | *(none)* |
-| **`gnist`** | Spark | Car | Offline BLE Tesla Phone Key | `Apache-2.0` | `com.kongeskog.car` *(live continuity)* |
-| **`hvisk`** | Whisper | Signal *(or Hvisk)* | E-Ink Signal Client | `GPL-3.0` | `com.kongeskog.still` *(live continuity)* |
+| **`gnist`** | Spark | Gnist | Offline BLE Tesla Phone Key | `Apache-2.0` | `com.kongeskog.car` *(live continuity)* |
+| **`hvisk`** | Whisper | Hvisk | E-Ink Signal Client | `GPL-3.0` | `com.kongeskog.still` *(live continuity)* |
 
 ### Reserved Names (Wave 2–4)
 
@@ -44,12 +44,12 @@ Our naming serves two audiences cleanly:
 
 ## Domain Anchoring (Rename-Proofing)
 
-Never hardcode `github.com/atlifylabs/...` into compiled apps or wire protocols. Anchor durable identifiers to **`atlify.com`**:
+Anchor new identifiers to **`atlify.com`**. See [RFC-0001](rfcs/RFC-0001-iroh-transport-and-relays.md) for existing Skriv wire names and [RFC-0003](rfcs/RFC-0003-releases-and-updates.md) for product-specific update formats.
 
 | Surface | Canonical Identifier |
 |---|---|
 | Official website & app pages | `https://atlify.com`, `https://atlify.com/<slug>` |
-| Public relay status & API | `https://atlify.com/status`, `https://atlify.com/api/{metrics,ingest,badge.svg}` |
+| Public relay status & API | `https://atlify.com/status`, `https://www.atlify.com/api/{metrics,ingest,badge.svg}` |
 | Desktop update manifests | `https://releases.atlify.com/<slug>/latest.json` |
 | Iroh relay cluster | `https://relay-us-west.atlify.com`, `https://relay-eu-central.atlify.com` |
 | Relay discovery TXT | `relays.atlify.com` |
@@ -62,4 +62,4 @@ Never hardcode `github.com/atlifylabs/...` into compiled apps or wire protocols.
 ## Visual Identity & Logo
 
 - **Master Mark (`assets/logos/atlify.svg`, Hex Node):** Isometric hexagonal `@` mesh enclosing a central peer core, rendered from pure strokes (`currentColor`, zero gradients or grey fills) so it scales cleanly from 16px favicons to 512px avatars (`atlify-avatar-dark.png`, `atlify-avatar-light.png`) for GitHub, `x.com/atlify`, and E-Ink displays.
-- **Public Attribution:** All public authorship, Git commits, signing certificates, and community listings use the **`kongeskog`** / **Atlify** identity exclusively.
+- **Public Attribution:** Use `kongeskog` for author and committer, with no additional attribution trailers. Keep product branding separate from Git identity. Preserve the signing lineage of every shipped app.

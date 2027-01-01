@@ -7,29 +7,31 @@ For versioning rules see [`VERSIONING.md`](./VERSIONING.md); for update-manifest
 
 ## 1. Release Archetypes & Artifact Standards
 
-Every product repo follows one of four standardized release shapes. All release assets are published to GitHub Releases on annotated tags `vX.Y.Z` (or `vX.Y.Z-rc.N` for pre-releases) alongside a `SHA256SUMS.txt` checksum manifest.
+Every product repo follows one of four standardized release shapes. Use annotated tags `vX.Y.Z` and publish `SHA256SUMS.txt` alongside the assets. Review the actual product workflow and [published update formats](rfcs/RFC-0003-releases-and-updates.md) before announcing automatic updates.
 
 | Archetype | Repos | Artifacts Published | Auto-Update Manifest |
 | --- | --- | --- | --- |
-| **Desktop + E-Ink Android** | `skriv`, `lytt` | `<slug>-<ver>-android-arm64.apk`, `<slug>-<ver>-windows-x86_64.exe`, `<slug>-<ver>-macos-arm64.dmg`, `<slug>-<ver>-linux-x86_64.tar.gz`, `SHA256SUMS.txt` | `latest.json` (+ `SHA256SUMS.txt.minisig`) via `https://releases.atlify.com/<slug>/latest.json` |
+| **Desktop + E-Ink Android** | `skriv`, `lytt` | `<slug>-<ver>-android-arm64.apk`, `<slug>-<ver>-windows-x86_64.exe`, `<slug>-<ver>-macos-arm64.dmg`, `<slug>-<ver>-linux-x86_64.tar.gz`, `SHA256SUMS.txt` | Skriv publishes `latest.json` and detached signatures. Lytt uses manual downloads. |
 | **Desktop + CLI + Daemon** | `tavle` | `tavle-<ver>-macos-arm64.dmg`, `tavle-<ver>-macos-arm64.tar.gz`, `tavle-<ver>-windows-x86_64.zip`, `tavle-<ver>-linux-x86_64.tar.gz`, `SHA256SUMS.txt` | `manifest.json` (+ optional `manifest.json.sig`) |
 | **E-Ink Android Only** | `gnist`, `hvisk` | `<slug>-<ver>-android.apk`, `SHA256SUMS.txt` | GitHub Releases (`github.com/atlifylabs/<slug>/releases/latest`) |
-| **Always-On Home Node / Server** | `heim` | `heim-<ver>-linux-x86_64.tar.gz`, `heim-<ver>-linux-aarch64.tar.gz`, `heim-<ver>-macos-arm64.tar.gz`, `SHA256SUMS.txt` (+ `deploy/heim.service` inside Linux tarballs) | GitHub Releases + Docker image (`Dockerfile`) |
+| **Always-On Home Node / Server** | `heim` | `heim-<ver>-linux-x86_64.tar.gz`, `heim-<ver>-linux-aarch64.tar.gz`, `heim-<ver>-macos-arm64.tar.gz`, `SHA256SUMS.txt` (+ `deploy/heim.service` inside Linux tarballs) | GitHub Releases and a source Dockerfile |
 
 ---
 
 ## 2. Per-Repository GitHub Actions Secrets
 
-Private keystores, signing keys, and relay bearer tokens live **exclusively** in GitHub Actions repo secrets — never in git history, logs, or chat.
+Supply private keystores, signing keys and relay tokens through repository secrets. Keep them out of Git, logs and chat. Treat any transport credential compiled into a distributed binary as extractable. Scope and rotate it independently from signing and data keys.
 
 | Repo | Required Secrets | Optional Secrets |
 | --- | --- | --- |
 | `skriv` | `ATLIFY_RELAY_TOKEN`, `SKRIV_KEYSTORE_B64`, `SKRIV_KEYSTORE_PASSWORD`, `SKRIV_MINISIGN_KEY` | — |
-| `lytt` | `ATLIFY_RELAY_TOKEN`, `LYTT_KEYSTORE_B64`, `LYTT_KEYSTORE_PASSWORD`, `LYTT_KEY_ALIAS`, `LYTT_KEY_PASSWORD` | `LYTT_MINISIGN_KEY` |
+| `lytt` | `ATLIFY_RELAY_TOKEN`, `LYTT_KEYSTORE_B64`, `LYTT_KEYSTORE_PASSWORD`, `LYTT_KEY_ALIAS`, `LYTT_KEY_PASSWORD` | — |
 | `gnist` | `GNIST_KEYSTORE_B64`, `GNIST_KEYSTORE_PASSWORD`, `GNIST_KEY_ALIAS`, `GNIST_KEY_PASSWORD` | — |
 | `hvisk` | `HVISK_KEYSTORE_B64`, `HVISK_KEYSTORE_PASSWORD`, `HVISK_KEYSTORE_ALIAS` | `HVISK_SIGNING_LINEAGE_B64` (APK v3 key rotation lineage) |
-| `tavle` | `ATLIFY_RELAY_TOKEN` | `ATLIFY_BOARD_RELEASE_SIGNING_KEY` |
+| `tavle` | `ATLIFY_RELAY_TOKEN` | `ATLIFY_BOARD_RELEASE_SIGNING_KEY` (legacy fallback `ATLIFY_RELEASE_SIGNING_KEY`) |
 | `heim` | `ATLIFY_RELAY_TOKEN` | — |
+
+The `relay` authenticated smoke test needs a separate `ATLIFY_RELAY_TOKEN`. The public metrics monitor can run without a token. A successful metrics read does not establish authenticated relay connectivity.
 
 ### Setting or Rotating a Secret
 Always pipe from local files or stdin so secret values never appear in shell history:
@@ -54,8 +56,8 @@ Follow this exact sequence for every release:
 ### Step 1 — Confirm Dependency Tags First
 If the release depends on changes in `sdk`, `android`, or `apple`, release and tag those platform repos **first**, then pin the new tag in the consuming app repo before proceeding.
 
-### Step 2 — Bump Version Atomically on `main`
-Use [`scripts/bump-version.sh`](./scripts/bump-version.sh) (or update `Cargo.toml` + `build.gradle.kts` together) so every platform shares one SemVer `X.Y.Z` and deterministic mobile build number:
+### Step 2 — Prepare a Version Change on a Topic Branch
+From the product root, preview `../standards/scripts/bump-version.sh X.Y.Z --dry-run`. Run it again without `--dry-run` and review the diff. The helper validates the matching Rust package, Gradle, Signal user agent and iOS fields before writing. Refresh affected lockfiles with `cargo check --workspace` and inspect the changes. Use the repository's Rust workspace directory for Rust commands. Compare the build number with the last public build.
 
 ```text
 versionCode = MAJOR * 1_000_000 + MINOR * 1_000 + PATCH
@@ -69,8 +71,8 @@ Run the repo's verification suite before tagging:
 ```bash
 # Rust repos
 cargo fmt --all -- --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
+mbx clippy --locked --workspace --all-targets -- -D warnings
+mbx test --locked --workspace
 
 # Android / Gradle repos
 gradle testReleaseUnitTest --no-daemon
@@ -80,18 +82,19 @@ gradle testReleaseUnitTest --no-daemon
 git status --short   # confirm zero untracked keystores, .env, or temp files
 ```
 
-### Step 4 — Commit, Tag & Push
-Always author commits and annotated tags as `kongeskog <330192975+kongeskog@users.noreply.github.com>`:
+### Step 4 — Review, Integrate and Tag
+
+Use the [branching and identity rules](VERSIONING.md). Check both author and committer and prohibit co-author trailers. Run the scanner before each push. After the reviewed commit lands on `main`, check its identity and CI again. Only a maintainer cutting a release should create and push the annotated tag. Tag the exact tested commit, with the canonical tagger identity.
 
 ```bash
-git -c user.name="kongeskog" -c user.email="330192975+kongeskog@users.noreply.github.com" \
-  commit -m "chore(release): prepare vX.Y.Z"
-git push origin main
-
+git fetch origin main
+test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+../standards/scripts/privacy-scan.sh . --range 'HEAD^!'
 git -c user.name="kongeskog" -c user.email="330192975+kongeskog@users.noreply.github.com" \
   tag -a vX.Y.Z -m "<AppName> vX.Y.Z"
-git push origin vX.Y.Z
 ```
+
+Verify the tag target before publishing it. A release workflow can run as soon as the tag appears on the remote.
 
 ### Step 5 — Watch CI & Verify Published Assets
 ```bash
@@ -102,8 +105,8 @@ gh run watch "$RUN_ID" -R atlifylabs/<slug> --exit-status
 # Verify release title, tag, and uploaded assets
 gh release view vX.Y.Z -R atlifylabs/<slug> --json name,tagName,url,assets --jq '{name,tagName,url,assets:[.assets[].name]}'
 
-# For desktop apps with self-update manifests, verify domain-anchored routing
-curl -fsSLI "https://releases.atlify.com/<slug>/latest.json"
+# For Skriv, verify routing through the final HTTP response
+curl -fsSLI "https://releases.atlify.com/skriv/latest.json"
 ```
 
 ---
@@ -123,7 +126,7 @@ curl -fsSLI "https://releases.atlify.com/<slug>/latest.json"
 
 ## 5. Rebuilding a Single Platform or Re-Running a Failed Job
 
-Multi-platform release workflows (`skriv`, `lytt`, `tavle`, `heim`) support `workflow_dispatch` with a `tag` input (and `platforms` where applicable) so a single platform artifact can be rebuilt and attached with `--clobber` without re-tagging:
+Inspect the inputs and checkout ref in `release.yml` before dispatching. Skriv, Lytt and Tavle offer platform selection. Heim rebuilds its matrix. Rebuilding may replace existing assets. Check all affected checksums and signatures before announcing a release.
 
 ```bash
 gh workflow run release.yml -R atlifylabs/<slug> -f tag=vX.Y.Z
@@ -133,4 +136,6 @@ gh workflow run release.yml -R atlifylabs/<slug> -f tag=vX.Y.Z
 
 ## 6. Domain-Anchored Update Routing (`releases.atlify.com`)
 
-`releases.atlify.com/<slug>/<file>` is served by `atlifylabs/web` (`api/releases/[app]/[file].ts` via `vercel.json` host rewrites), redirecting/proxying cleanly to `https://github.com/atlifylabs/<slug>/releases/latest/download/<file>`. Clients never hardcode GitHub org URLs so future org renames remain transparent to installed apps.
+`releases.atlify.com/<slug>/<file>` is served by `atlifylabs/web` (`api/releases/[app]/[file].ts` via `vercel.json` host rewrites), redirecting/proxying cleanly to `https://github.com/atlifylabs/<slug>/releases/latest/download/<file>`. Tavle currently uses a separate manifest path. A redirect to a missing file can still return HTTP 302.
+
+After publishing, run `npm run releases:check` under `web/` with Node 24. Review `npm run releases:sync` changes to `shared/releases.json` and test the site before deploying. At a release checkpoint run `./standards/scripts/check-workspace.py --releases` from the common parent directory. Ordinary development checkouts can be ahead of a published tag.

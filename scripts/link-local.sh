@@ -14,7 +14,21 @@ BEGIN_MARKER="# BEGIN atlifylabs-local-sdk"
 END_MARKER="# END atlifylabs-local-sdk"
 
 strip_block() {
+  if [ -L "$CONFIG_FILE" ]; then
+    echo "Refusing to change a symlinked Cargo configuration" >&2
+    exit 1
+  fi
   if [ -f "$CONFIG_FILE" ]; then
+    # A stray marker must never discard the rest of a developer's config.
+    if ! awk -v b="$BEGIN_MARKER" -v e="$END_MARKER" '
+      $0 == b { if (begun++) exit 1 }
+      $0 == e { if (!begun || ended++) exit 1 }
+      END { if (begun != ended) exit 1 }
+    ' "$CONFIG_FILE"; then
+      echo "Unbalanced or repeated local SDK markers in $CONFIG_FILE" >&2
+      exit 1
+    fi
+    if ! grep -Fxq "$BEGIN_MARKER" "$CONFIG_FILE"; then return; fi
     awk -v b="$BEGIN_MARKER" -v e="$END_MARKER" '
       $0 == b { skip=1; next }
       $0 == e { skip=0; next }
@@ -33,12 +47,16 @@ case "$CMD" in
       echo "ERROR: Could not find sibling SDK crates at: $SDK_DIR/crates" >&2
       exit 1
     fi
+    if git ls-files --error-unmatch -- "$CONFIG_FILE" >/dev/null 2>&1; then
+      echo "Refusing to add local SDK paths to a tracked Cargo configuration" >&2
+      exit 1
+    fi
     mkdir -p .cargo
     strip_block
-    HAD_EXISTING=0
-    [ -f "$CONFIG_FILE" ] && HAD_EXISTING=1
+    if [ -s "$CONFIG_FILE" ] && [ -n "$(tail -c1 "$CONFIG_FILE")" ]; then
+      printf '\n' >> "$CONFIG_FILE"
+    fi
     {
-      [ "$HAD_EXISTING" -eq 1 ] && echo ""
       echo "$BEGIN_MARKER"
       echo '[patch."https://github.com/atlifylabs/sdk"]'
       for crate_dir in "$SDK_DIR"/crates/*; do

@@ -3,29 +3,24 @@
 - **Status:** Accepted
 - **Applies to:** `atlify-identity` and all multi-device / multi-peer Atlify apps
 
-## 1. Device & User Identity
+## 1. Device identity
 
-- Every node generates and persists an **Ed25519** identity keypair locally (OS Keychain / Android Keystore / file with `0600` permissions).
-- Encrypted key export/backup uses **Argon2id** key derivation + **`XChaCha20-Poly1305`** AEAD.
-- Multi-device or team workspaces support scoped **Ed25519 capability delegations** and dual-signed key rotation.
+An Iroh endpoint is identified by its Ed25519 public key. Keep the private key local and stable across restarts. The SDK file loader uses private files on Unix. Mobile apps must document their storage and backup policy separately. An endpoint ID alone does not grant access to an app or workspace.
 
-## 2. Unified Pairing & Invite Ticket Format (`atlify1_...`)
+## 2. Pairing and invitation formats
 
-Both 1:1 device pairing (`skriv`, `lytt`) and multi-peer workspace invitations (`tavle`, future `ark`/`hvelv`) share one self-describing, URL-safe, QR-friendly ticket envelope provided by `atlify-identity`:
+| Consumer | Wire format | What the receiver must do |
+|---|---|---|
+| Lytt, Heim | `atlify1_` followed by unpadded base64url of CBOR | Verify the signature, expiry, app, kind and intended peer. Heim requires a separate allowlist grant. |
+| Skriv | `skriv-pair:` followed by lowercase base32 of Postcard data | Use the Skriv forward or reverse handshake. |
+| Tavle | `ab1_` workspace invitation | Use Tavle's workspace invitation and membership checks. |
 
-- **Prefix:** `atlify1_` followed by URL-safe unpadded Base64 of canonical RFC 8949 CBOR.
-- **Fields:**
-  - `app`: lowercase app slug (`skriv`, `tavle`, `lytt`, ...)
-  - `kind`: `device_pair` (one-time 1:1 pairing with short TTL & nonce) or `workspace_invite` (capability-scoped join ticket)
-  - `endpoint_id`: inviter's Iroh `EndpointId` (32-byte Ed25519 public key)
-  - `relay_hint`: optional preferred relay URL
-  - `secret` / `sealed_key`: ephemeral pairing secret or sealed workspace key material
-  - `expires_at_ms`: UTC epoch milliseconds expiration
-  - `sig`: Ed25519 signature by the issuing key over the canonical CBOR payload
-- **Single-use & anti-replay:** 1:1 pairing tickets expire quickly (default 5 minutes) and are invalidated immediately after first successful mutual authentication.
+`atlify-identity::AtlifyTicket` contains `payload` and `signature`. The signed CBOR payload contains `app`, `kind` (`device_pair` or `workspace_invite`), `endpoint_id`, `relay_hint`, `secret` and `expires_at_ms`. Match the SDK serializer when implementing another language binding and test with shared fixtures.
+
+`decode_and_verify` checks the signature and any nonzero expiry. A zero timestamp disables expiration. For one-time pairing, require a short nonzero lifetime and consume the secret after successful authentication in the application. The decoder has no replay database. A prefix check is only for routing the input. Treat all three formats as sensitive in logs, screenshots and issue reports.
 
 ## 3. End-to-End Payload Encryption
 
 - Transport security is provided by Iroh QUIC/TLS 1.3 (peer identity verified by Ed25519 `EndpointId`).
-- Application-layer E2E encryption (required for blind persistent replicas and shared workspaces) uses **`XChaCha20-Poly1305`** with per-context keys derived via **`HKDF-SHA256`** and member key distribution via **X25519** sealing.
-- Blind replicas (`tavle` Mode 3 / future vault mirrors) store and relay opaque ciphertext envelopes only and never hold decryption keys.
+- For blind storage, encrypt bytes on the client before upload. The SDK provides `E2eCipher` (`HKDF-SHA256` and `XChaCha20-Poly1305`). Each integration still needs a key distribution, membership, revocation and recovery design.
+- Keep plaintext keys off the replica. See [RFC-0004](./RFC-0004-personal-home-node.md) for metadata visible to the operator.

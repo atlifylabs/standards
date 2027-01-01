@@ -2,18 +2,19 @@
 
 Atlify builds **the interconnected OS for humans**: open-source, offline-first software written in Rust and synced peer-to-peer over Iroh across E-Ink phones, desktops, mobile devices, and your own always-on home node.
 
-Every product below shares the same 4-layer platform stack:
-1. **Transport & Identity (`atlify-net`, `atlify-identity`, `atlifylabs/relay`)**
-2. **Offline-First Sync (`atlify-sync`: causal DAG, Loro CRDT, `iroh-blobs`)**
-3. **Mobile FFI Bridge (`atlify-ffi` via BoltFFI 0.32)**
-4. **Human-First UI (`atlify-gpui` desktop, `com.atlify:{eink-ui,ui}` Android, `AtlifyKit` iOS)**
+The platform has four reusable layers. Products adopt the pieces they need. See the [workspace map](WORKSPACE.md) for current dependencies and release readiness.
+
+1. Iroh transport and identity (`atlify-net`, `atlify-identity`, `relay`)
+2. Offline sync primitives (`atlify-sync`)
+3. Language bindings and application-specific mobile bridges
+4. Native UI (`atlify-gpui`, `com.atlify:eink-ui`, `com.atlify:ui`, `AtlifyKit`) and the SolidJS library (`@atlify/ui`)
 
 ---
 
-## Wave 0 — Platform Foundation (Complete)
+## Wave 0 — Platform Foundation
 
 - [x] GitHub organization live (`github.com/atlifylabs`)
-- [x] Dual-region Iroh 1.7 relay cluster & zero-inbound status dashboard (`atlifylabs/relay`, `status.atlify.com`)
+- [x] Dual-region Iroh 1.7 relay cluster & zero-inbound status dashboard (`atlifylabs/relay`, `www.atlify.com/status`)
 - [x] Org standards, reusable `mbx`-cached CI/release workflows (`atlifylabs/.github`, `atlifylabs/standards`)
 - [x] Shared Rust SDK workspace (`atlifylabs/sdk` `v0.1.0`)
 - [x] Shared Android library for E-Ink & standard Android (`atlifylabs/android` `v0.1.0`)
@@ -31,11 +32,17 @@ Every product below shares the same 4-layer platform stack:
 | **`skriv`** | *write* | Cloud SMS / Phone Link | E-Ink SMS & MMS synced peer-to-peer to desktop GPUI with live Loro draft handoff |
 | **`tavle`** | *board* | Slack / Linear / Agent SaaS | Causal-DAG P2P workspace for humans and AI agents (Desktop, CLI, iOS, Android) |
 | **`lytt`** | *listen* | Spotify / Apple Podcasts | Full cross-device music & podcast player with synced queues, playlists, playback handoff, and Iroh blob sync |
-| **`heim`** | *home* | iCloud / Proprietary Sync Clouds | Always-on encrypted home node for Raspberry Pi or Lightsail keeping every Atlify app in sync while devices sleep |
+| **`heim`** | *home* | iCloud / Proprietary Sync Clouds | Always-on encrypted home node for Raspberry Pi or Lightsail with planned asynchronous catch-up for participating apps |
 | **`gnist`** | *spark* | Tesla Cloud App | Offline-first BLE Vehicle Command Protocol key and E-Ink remote |
 | **`hvisk`** | *whisper* | Heavy Signal clients | E-Ink Signal client (`GPL-3.0`) |
 
 ---
+
+### Next integration milestones
+
+- [ ] Exercise app signing and update verification with clean installs and older clients. Keep manual downloads available.
+- [ ] Run an ambient E-Ink display from a local aggregate Heim snapshot. Show the last successful observation time and handle stale readings.
+- [ ] Select one Heim client, define its trust boundary, and demonstrate offline catch-up with disposable data before enabling the feature. See [RFC-0004](rfcs/RFC-0004-personal-home-node.md).
 
 ## Wave 2 — Independent Ecosystem
 

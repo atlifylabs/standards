@@ -1,27 +1,37 @@
-# RFC-0004: Always-On Personal Home Node (`heim`)
+# RFC-0004 — Personal home node (Heim)
 
-- **Status:** Accepted
-- **Applies to:** `atlifylabs/heim`, `atlify-identity`, `atlify-sync`, and all Iroh-synced Atlify apps
+The goal is asynchronous catch-up between devices that are rarely awake at the same time. A user-operated node keeps encrypted copies while the apps retain the keys. The daemon exists. Product clients still need to implement the replica protocol. Direct sync between two apps does not automatically include Heim.
 
-## 1. Motivation
+## Current protocol
 
-Peer-to-peer sync between a phone and a laptop works directly whenever both devices are awake. In daily life, however, an E-Ink phone is often in Offline+ mode while a laptop is open, or a laptop is closed in a bag while a phone receives messages or plays podcasts.
+Source of truth is [heim/src/proto.rs](https://github.com/atlifylabs/heim/blob/main/src/proto.rs). Use `/atlify/heim/replica/1` with framed Postcard requests. The 16 MiB limit includes serialization.
 
-**Heim** (*home* in Norwegian) solves asynchronous catch-up without reintroducing a centralized SaaS cloud. It is a single static Rust binary (running on a Raspberry Pi, home server, or a $5 AWS Lightsail instance) owned and operated by the user.
+| Operation | Scope and behavior |
+|---|---|
+| `PutEnvelope` | Submit app, namespace, envelope hash and ciphertext. The server assigns a local sequence number. |
+| `ListSince` | Pass app, namespace, exclusive `after_seq` and limit. Persist a cursor only after applying the corresponding entries. |
+| `GetEnvelope` | Lookup by app, namespace and hash. |
+| `PutBlob` | Submit app and opaque data. The node returns the BLAKE3 hash. |
+| `HasBlob`, `GetBlob` | Lookup by hash across the entire node. |
 
-## 2. Zero-Knowledge Blind Replica Model
+## Trust and operations
 
-- **Zero plaintext on the node:** Heim stores and serves opaque `XChaCha20-Poly1305` encrypted envelopes and content-addressed BLAKE3 blobs. It never holds decryption keys for messages, workspaces, or private files.
-- **Single pairing flow:** Pair your devices with your Heim node once using an `atlify1_` ticket (`heim pair`). Only explicitly authorized `EndpointId` keys may read or push encrypted envelopes.
-- **Multi-app namespace isolation:** Every stored record is scoped by `(app_slug, namespace_id, content_hash)` so one home node cleanly backs `skriv`, `tavle`, `lytt`, and future apps (`ark`, `hvelv`, `glimt`) simultaneously.
+- `heim pair` describes the node with a signed, expiring ticket. Verify the client endpoint independently. `heim allow` grants node-wide access. `heim revoke` removes future access and cannot recall data already copied.
+- Namespaces group envelopes. They provide no separation between authorized clients. Use a different node for each trust group until scoped permissions exist. Blob lookups are global.
+- Encrypt **both** envelopes and blobs on the client. The server cannot tell whether clients sent plaintext. The operator can see metadata including peer labels, app names, namespaces, sequence numbers, hashes and sizes.
+- `--quota-mb` limits stored payload bytes. Reserve additional space for SQLite and WAL. Writes can fail when full. There is no automatic eviction or per-app budget.
+- Run the binary as a dedicated service user. The repository includes a systemd unit and Dockerfile. Back up the node identity and consistent database state independently of client decryption keys.
 
-## 3. Protocol ALPN & Operations
+## Local display interface
 
-- **ALPN:** `/atlify/heim/replica/1`
-- **Operations:**
-  - `PutEnvelope { app, namespace, seq_hint, envelope_hash, ciphertext }`
-  - `ListSince { app, namespace, cursor, limit }` -> returns ordered `(local_seq, envelope_hash)` entries so reconnecting devices catch up without skipping late arrivals
-  - `GetEnvelope { app, namespace, envelope_hash }`
-  - `PutBlob / GetBlob / HasBlob` (content-addressed BLAKE3 audio, photo, or file blobs)
-- **Storage quota & retention:** Configurable disk budget (e.g. `10 GB` on a Raspberry Pi SD card or `20 GB` on Lightsail) with per-app caps and deterministic LRU eviction for cacheable media blobs.
-- **Deployment:** Single `heim` binary (`--data-dir`, `--quota-mb`), `systemd` unit with strict sandboxing (`NoNewPrivileges=yes`, `ProtectSystem=strict`), and minimal `Dockerfile`.
+In builds with `heim status --json`, schema 1 exposes authorized peer count, envelope count, blob count, payload bytes and configured quota. Pass the same quota setting as the daemon. A stored peer count is **not** a presence indicator. Check process health separately.
+
+Use a local collector to publish a private, read-only snapshot to the renderer. The collector should stamp each successful reading with the time and replace the file atomically. Give the renderer access only to that snapshot. On stale input or an unsupported schema show the last successful observation time and an unavailable state. E-Ink can keep displaying an old frame after power loss, so include the observation time even on healthy frames.
+
+Keep pairing codes, QR tickets, labels and content off an ambient screen. Decide separately whether any future display feature needs a trusted, decrypting app client.
+
+## Before the first app integration
+
+1. Specify a client-owned encryption format, namespace access policy, key lifecycle and restore procedure.
+2. Exercise two temporary client identities and one local node. Cover delayed delivery, replay, conflicting writes, interrupted downloads, restart, revoked access and quota exhaustion.
+3. Demonstrate catch-up with one device offline, verify deduplication on reconnection, then enable the integration per device. Preserve direct sync when the node is unavailable.

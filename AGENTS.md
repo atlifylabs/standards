@@ -13,11 +13,11 @@ All repositories live as siblings under a single parent directory (`atlifylabs/`
 | --- | --- | --- |
 | `standards` | Canonical `DESIGN.md`, `AGENTS.md`, `IROH.md`, RFCs, `ROADMAP.md`, brand assets, `scripts/privacy-scan.sh` | Apache-2.0 |
 | `.github` | Reusable GitHub Actions workflows (`rust-ci.yml`, `privacy-scan.yml`) and org profile | Apache-2.0 |
-| `sdk` | Shared Rust crates (`atlify-core`, `atlify-crypto`, `atlify-iroh`, `atlify-sync`, `atlify-gpui`, `atlify-updater`) | Apache-2.0 |
+| `sdk` | Shared Rust crates (`atlify-identity`, `atlify-net`, `atlify-sync`, `atlify-ffi`, `atlify-gpui`, `atlify-updater`) | Apache-2.0 |
 | `android` | Shared Kotlin/Compose modules (`:core`, `:runtime`, `:scanner`, `:eink-ui`, `:ui`) | Apache-2.0 |
 | `apple` | Shared Swift / SwiftUI packages for macOS & iOS | Apache-2.0 |
 | `web` | `atlify.com` SolidJS + Vite + `@atlify/ui` site, `/status` relay dashboard, Vercel serverless APIs | Apache-2.0 |
-| `relay` | Iroh relay infrastructure (Terraform, systemd, metrics agent) | Apache-2.0 |
+| `relay` | Iroh relay infrastructure (deployment scripts, systemd, metrics agent, smoke test) | Apache-2.0 |
 | `skriv` | Write — SMS/MMS E-Ink Android + GPUI desktop sync | Apache-2.0 |
 | `tavle` | Board — P2P human + AI agent workspace (GPUI, CLI, iOS) | Apache-2.0 |
 | `lytt` | Listen — Synced music & podcast player (GPUI + E-Ink Android) | Apache-2.0 |
@@ -31,7 +31,7 @@ All repositories live as siblings under a single parent directory (`atlifylabs/`
 
 ## 2. Mandatory Privacy, Identity & Release Safety
 
-1. **Git identity:** Always author and commit as `kongeskog <330192975+kongeskog@users.noreply.github.com>`.
+1. **Git identity:** Use exactly `kongeskog <330192975+kongeskog@users.noreply.github.com>` as both author and committer. No alternate identities, bots or co-author trailers (including AI tools). Check the actual commit object. Account login, configured email and a passing check on a branch cannot guarantee the identity of a server-generated squash commit.
 2. **Zero personal identifiers:** Never write real names, local OS usernames, personal emails, or absolute host home paths into any tracked file, script, doc, binary, or commit message.
 3. **Strip build paths in compiled Rust artifacts:** Always set `RUSTFLAGS="--remap-path-prefix=$HOME=/build"` for release builds.
 4. **Pre-push hygiene scan:** Run `../standards/scripts/privacy-scan.sh .` before pushing any repository.
@@ -43,7 +43,7 @@ All repositories live as siblings under a single parent directory (`atlifylabs/`
 
 - **Build caching:** Use `mr-boxington` (`mbx`) locally and in CI (`rust-ci.yml`) where configured. Note: `mbx` may hardlink read-only `.rmeta` files into `target/`; if plain `cargo test` hits a read-only `.rmeta` permission error, remove that specific `target/debug/build/<crate>` dir or run via `mbx`.
 - **Formatting & Clippy:** CI enforces `cargo fmt --all -- --check` and `cargo clippy --workspace --all-targets -- -D warnings` on current stable Rust (1.100+, including `collapsible_if`, `needless_character_iteration`, `cloned_ref_to_slice_refs`). Always run both locally before pushing.
-- **BoltFFI version pinning:** `skriv` and `hvisk` pin `boltffi` `0.32.1` in Cargo and CI. Do not run `boltffi 0.33.x` against a `0.32.1` crate (it fails with `carries no crossing from a compiled artifact`). Install `boltffi_cli@0.32.1` in an isolated `--root` when packing locally, and ensure Android Rust targets (`aarch64-linux-android`, `x86_64-linux-android`) are installed on the repo's `rust-toolchain.toml` toolchain.
+- **BoltFFI version pinning:** `skriv`, `lytt` and `hvisk` pin `boltffi` `0.32.1` in Cargo and CI. `tavle-mobile-ffi` uses `0.33.2`. Do not run `boltffi 0.33.x` against a `0.32.1` crate (it fails with `carries no crossing from a compiled artifact`). Install `boltffi_cli@0.32.1` in an isolated `--root` when packing locally, and ensure Android Rust targets (`aarch64-linux-android`, `x86_64-linux-android`) are installed on the repo's `rust-toolchain.toml` toolchain.
 
 ## 4. Android & E-Ink Compose Rules
 
@@ -59,7 +59,7 @@ All repositories live as siblings under a single parent directory (`atlifylabs/`
 
 ## 5. Web (`atlify.com`) Rules
 
-- **Framework:** SolidJS 1.9 + Vite 6 + Tailwind CSS v4 + `@atlify/ui` (Zaidan / `@kobalte/core@^0.13.12`). Never introduce Next.js or React.
+- **Framework:** SolidJS 1.9 + Vite 6 + Tailwind CSS v4 + `@atlify/ui` (Zaidan / `@kobalte/core`). Never introduce Next.js or React.
 - **Icon tree-shaking:** Always import `lucide-solid` icons by direct path (`import Copy from "lucide-solid/icons/copy"`), never barrel imports (`from "lucide-solid"`), to keep builds under 1s and ~80 modules.
 - **Theme reactivity:** Subscribe to document `.dark` class changes via `useIsDark()` from `@atlify/ui` for canvas visualizations, SVG diagrams, and themed screenshots.
 - **Deploy & verify:** Run `npm run build` and `privacy-scan.sh` before deploying with `vercel --prod`. Verify live production pages and `/status` APIs after deploy.
@@ -69,5 +69,5 @@ All repositories live as siblings under a single parent directory (`atlifylabs/`
 1. Run local unit tests / builds (`cargo fmt`, `cargo clippy -- -D warnings`, `cargo test`, `gradle testReleaseUnitTest`, `npm run build`).
 2. Run `../standards/scripts/privacy-scan.sh <repo>` -> must print `Privacy scan PASSED`.
 3. Verify `git status --short` has no untracked keystores, `.env`, or temp files.
-4. Push to `origin main` and confirm GitHub Actions CI passes (`gh run list` / `gh run watch`).
+4. Follow [VERSIONING.md](VERSIONING.md). Push a topic branch and verify the PR checks. Before integration run `../standards/scripts/privacy-scan.sh . --range origin/main..HEAD`. Keep the PR open if the integration method would substitute identities. Never force-push shared history.
 5. When changing E-Ink UI, test on the connected Mudita Kompakt (`adb install -r`) and visually inspect Light + Dark captures before calling UI work done.

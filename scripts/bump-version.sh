@@ -1,80 +1,69 @@
 #!/usr/bin/env bash
-# Atomically bump SemVer across a multi-platform Atlify product repo:
-#   - Root Cargo.toml ([workspace.package] or [package] version)
-#   - apps/android/gradle.properties (or android/gradle.properties): versionName + deterministic versionCode
-#   - apps/ios/project.yml: MARKETING_VERSION + CURRENT_PROJECT_VERSION
-#
-# Usage:
-#   ../standards/scripts/bump-version.sh 0.2.0
-
+# Run in a product checkout. Validate all version fields before changing any.
 set -euo pipefail
+exec python3 - "$@" <<'PY'
+import argparse
+from pathlib import Path
+import re
 
-VERSION="${1:-}"
-if [[ ! "$VERSION" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)(-[0-9A-Za-z.-]+)?$ ]]; then
-  echo "Usage: $0 <MAJOR.MINOR.PATCH[-prerelease]>" >&2
-  exit 1
-fi
+parser = argparse.ArgumentParser(description="Set Atlify product versions")
+parser.add_argument("version")
+parser.add_argument("--dry-run", action="store_true")
+args = parser.parse_args()
+version = args.version
+match = re.fullmatch(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?", version)
+if not match:
+    parser.error("expected MAJOR.MINOR.PATCH with an optional prerelease suffix")
+major, minor, patch = map(int, match.groups())
+code = major * 1_000_000 + minor * 1_000 + patch
+if minor > 999 or patch > 999 or not 0 < code <= 2_147_483_647:
+    parser.error("expected minor and patch <= 999 and a positive signed 32-bit build number")
 
-MAJOR="${BASH_REMATCH[1]}"
-MINOR="${BASH_REMATCH[2]}"
-PATCH="${BASH_REMATCH[3]}"
+edits = {}
 
-if (( MAJOR > 2147 || MINOR > 999 || PATCH > 999 )); then
-  echo "ERROR: SemVer exceeds deterministic Android versionCode bounds (max 2147.999.999)." >&2
-  exit 1
-fi
 
-VERSION_CODE=$(( MAJOR * 1000000 + MINOR * 1000 + PATCH ))
+def update(path, pattern, value):
+    text = edits[path] if path in edits else path.read_text()
+    changed, count = re.subn(pattern, lambda m: m[1] + str(value) + m[2], text, flags=re.M)
+    if count != 1:
+        parser.error(f"expected one version field in {path}, found {count}")
+    edits[path] = changed
 
-python3 - "$VERSION" "$VERSION_CODE" <<'PY'
-import pathlib, re, sys
 
-ver, code = sys.argv[1], sys.argv[2]
-updated = []
-
-cargo = pathlib.Path("Cargo.toml")
+cargo = Path("Cargo.toml")
 if cargo.exists():
-    text = cargo.read_text()
-    new_text, n = re.subn(
-        r'(?m)^(\[(?:workspace\.)?package\][^\[]*?^version\s*=\s*")([^"]+)(")',
-        rf'\g<1>{ver}\g<3>',
-        text,
-        count=1,
-        flags=re.DOTALL,
-    )
-    if n:
-        cargo.write_text(new_text)
-        updated.append(f"Cargo.toml -> {ver}")
+    update(cargo, r'(^\[(?:workspace\.)?package\][^\[]*?^version\s*=\s*")[^"]+(")', version)
 
-for gp in [pathlib.Path("apps/android/gradle.properties"), pathlib.Path("android/gradle.properties"), pathlib.Path("gradle.properties")]:
-    if gp.exists():
-        text = gp.read_text()
-        changed = False
-        if re.search(r'(?m)^versionName=', text):
-            text = re.sub(r'(?m)^versionName=.*$', f'versionName={ver}', text)
-            changed = True
-        if re.search(r'(?m)^versionCode=', text):
-            text = re.sub(r'(?m)^versionCode=.*$', f'versionCode={code}', text)
-            changed = True
-        if changed:
-            gp.write_text(text)
-            updated.append(f"{gp} -> versionName={ver}, versionCode={code}")
-            break
+for directory in (Path("apps/android"), Path("android"), Path(".")):
+    gradle = directory / "app/build.gradle.kts"
+    properties = directory / "gradle.properties"
+    if not gradle.exists():
+        continue
+    if properties.exists() and re.search(r"^version(?:Name|Code)=", properties.read_text(), re.M):
+        update(properties, r"^(versionName=)[^\n]+()$", version)
+        update(properties, r"^(versionCode=)\d+()$", code)
+    else:
+        update(gradle, r'^([ \t]*versionName\s*=\s*")[^"]+(")', version)
+        update(gradle, r"^([ \t]*versionCode\s*=\s*)\d+([ \t]*(?://.*)?$)", code)
+    break
 
-ios_proj = pathlib.Path("apps/ios/project.yml")
-if ios_proj.exists():
-    text = ios_proj.read_text()
-    new_text = re.sub(r'(?m)^(\s*MARKETING_VERSION:\s*).*$', rf'\g<1>"{ver}"', text)
-    new_text = re.sub(r'(?m)^(\s*CURRENT_PROJECT_VERSION:\s*).*$', rf'\g<1>"{code}"', new_text)
-    if new_text != text:
-        ios_proj.write_text(new_text)
-        updated.append(f"apps/ios/project.yml -> {ver} ({code})")
+signal = Path("rust/crates/still-signal/src/env.rs")
+if signal.exists():
+    update(signal, r'(pub const USER_AGENT: &str = "Still/)[^"]+(";)', version)
 
-if not updated:
-    print("No versioned files updated. Ensure you run this from a product repository root.", file=sys.stderr)
-    sys.exit(1)
+ios = Path("apps/ios/project.yml")
+if ios.exists():
+    update(ios, r"^([ \t]*MARKETING_VERSION:\s*).+()$", f'"{version}"')
+    update(ios, r"^([ \t]*CURRENT_PROJECT_VERSION:\s*).+()$", f'"{code}"')
 
-print(f"Bumped to v{ver} (build/versionCode {code}):")
-for item in updated:
-    print(f"  - {item}")
+if not edits:
+    parser.error("no product version fields found in this directory")
+
+print(f"v{version} (mobile build {code})" + (" [dry run]" if args.dry_run else ""))
+for path, content in edits.items():
+    print(f"  {path}")
+    if not args.dry_run and path.read_text() != content:
+        path.write_text(content)
+if cargo.exists():
+    print("Refresh Cargo.lock with cargo check --workspace before running locked builds.")
 PY

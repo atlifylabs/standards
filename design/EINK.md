@@ -5,12 +5,12 @@ Our E-Ink standard builds on **Mudita Mindful Design (MMD)** (`com.mudita:MMD:1.
 ## Three Core E-Ink Rules
 
 1. **Always show UI controls:** Gestures (swipe, long-press) may supplement visible controls, never replace them.
-2. **Avoid grey:** Draw in pure black (`#000000`) on pure white (`#FFFFFF`). Use dotted lines or weight/border contrast instead of grey fills or faded disabled text.
+2. **Avoid grey:** Use black ink on white in Light mode and white ink on black in Dark mode. Use dotted lines or weight/border contrast instead of grey fills or faded disabled text.
 3. **Follow the lines:** Keep list rows equal height so dividers land in the same vertical positions when scrolling, minimizing ghosting and battery draw.
 
 ## Visual & Motion Tokens
 
-- **Palette:** Pure `#FFFFFF` surfaces and `#000000` ink only. No dark mode or large black fills on E-Ink.
+- **Palette:** Use `System / Light / Dark` and the canonical [DESIGN.md](../DESIGN.md) E-Ink palette. Keep QR codes black on a white quiet zone in either theme. Draw primary header actions as outlined controls.
 - **Typography:** Lato Medium (`com.mudita:MMD` defaults); body text `18sp`+, generous line height, zero italics.
 - **Icons:** Custom open line icons (`1.8dp` stroke, rounded caps/joins) provided by `AtlifyIcons` in `com.atlify:eink-ui`. Do not mix filled Material icons.
 - **Elevation & Motion:** Zero elevation (`0.dp`), zero shadows, zero gradients, zero ripple (`NoIndication`), zero slide/fade/pull-to-refresh animations. State changes snap cleanly in a single frame.
@@ -20,7 +20,13 @@ Our E-Ink standard builds on **Mudita Mindful Design (MMD)** (`com.mudita:MMD:1.
 
 ## Shared Components (`com.atlify:eink-ui` + `:scanner` + `:runtime`)
 
-Every E-Ink app should consume these directly rather than re-implementing `Common.kt`:
-- `NoIndication`, `AtlifyIcons`, `Screen`, `ListRow`, `NavRow`, `SwitchRow`, `ChoiceRow`, `DottedDivider`, `SquareButton`, `ConfirmDialog`, `SearchHeader`, `StatusFooter`, `QrCodeBitmap`
-- `QrScannerScreen` (`com.atlify:scanner`)
-- `KeepAliveService` (silent `IMPORTANCE_LOW` MediaTek DuraSpeed keep-alive), DuraSpeed whitelist shortcut, tactile single/double-buzz haptics (`com.atlify:runtime`)
+Prefer these exports where they fit. Migrate app-local components one screen at a time with Light and Dark captures on the target device.
+
+- `:eink-ui` provides `AtlifyEinkTheme`, `LocalEinkPalette`, `NoIndication`, `AtlifyIcons`, `EinkScreen`, `SquareIconButton`, `NavRow`, `SwitchRow`, `ChoiceRow`, `DottedDivider` and `StatusFooter`.
+- `:core` provides `QrCodeGenerator.encodeBitmap`, `AtlifyHaptics` and appearance preferences.
+- `:scanner` provides `QrScanner`.
+- `:runtime` provides `SilentKeepAliveService` and `BackgroundRuntime`.
+
+## Ambient displays
+
+An unattended panel may have no touch input and can retain the last frame after losing power. Include the observation time, indicate stale data with text, use the panel's native contrast and redraw only when the displayed content changes or the driver requires a refresh. Test ghosting and power loss on the actual panel. Keep credentials, private notifications and pairing codes off the screen. See [RFC-0004](../rfcs/RFC-0004-personal-home-node.md).
