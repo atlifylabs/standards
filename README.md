@@ -1,4 +1,4 @@
-# Atlify Standards
+# <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/atlifylabs/standards/main/assets/logos/atlify-dark.svg"><img src="https://raw.githubusercontent.com/atlifylabs/standards/main/assets/logos/atlify-light.svg" width="40" height="40" align="center" alt=""></picture> Atlify Standards
 
 > Shared engineering constitution, design systems, protocol RFCs, product roadmap, brand marks, and workspace scripts for Atlify.
 

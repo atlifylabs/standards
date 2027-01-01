@@ -186,6 +186,8 @@ The official Atlify mark is the **Hex Node** (`assets/logos/atlify.svg`): an iso
 - On the web, `favicon.svg` adapts automatically to `prefers-color-scheme: dark`.
 - App marks (`skriv.svg`, `tavle.svg`, `lytt.svg`, `heim.svg`, `gnist.svg`, `hvisk.svg`) share the same geometric monochrome weight and adapt via `currentColor`.
 
+The SVGs in `assets/logos/` are the source for the app launchers, inline site logos and theme-aware README headings. From the workspace root, run `./standards/scripts/sync-brand.py --write --native` to regenerate resources across the sibling repositories, then `./standards/scripts/sync-brand.py --native` to check them. Native rendering uses the locked Rust renderer in Skriv. Launchers have a white tile for contrast on arbitrary wallpapers. E-Ink devices use pure black ink.
+
 ## Color & Theme Discipline
 
 Every interface, visualization, and screenshot ships with **first-class Light and Dark modes** (`System`, `Light`, `Dark`).
