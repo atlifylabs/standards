@@ -76,7 +76,7 @@ Follow this exact sequence for every release:
 If the release depends on changes in `sdk`, `android`, or `apple`, release and tag those platform repos **first**, then pin the new tag in the consuming app repo before proceeding.
 
 ### Step 2 — Prepare a Version Change on a Topic Branch
-From the product root, preview `../standards/scripts/bump-version.sh X.Y.Z --dry-run`. Run it again without `--dry-run` and review the diff. The helper validates the matching Rust package, Gradle, Signal user agent and iOS fields before writing. Refresh affected lockfiles with `cargo check --workspace` and inspect the changes. Use the repository's Rust workspace directory for Rust commands. Compare the build number with the last public build.
+From the product root, preview `../standards/scripts/bump-version.sh X.Y.Z --dry-run`. Run it again without `--dry-run` and review the diff. The helper validates the matching Rust package, Windows resources, Gradle, Signal user agent and iOS fields before writing. Refresh affected lockfiles with `cargo check --workspace` and inspect the changes. Use the repository's Rust workspace directory for Rust commands. Compare the build number with the last public build.
 
 ```text
 versionCode = MAJOR * 1_000_000 + MINOR * 1_000 + PATCH
@@ -115,18 +115,38 @@ git -c user.name="kongeskog" -c user.email="330192975+kongeskog@users.noreply.gi
 
 Verify the tag target before publishing it. A release workflow can run as soon as the tag appears on the remote.
 
-### Step 5 — Watch CI & Verify Published Assets
+### Step 5 — Verify the bundle and publish as the maintainer
+
+The six application workflows have read-only repository access. They build the files, sign where applicable, and stage a `release-bundle` artifact for seven days. A tag starts the build. A maintainer publishes the reviewed bundle with their authenticated GitHub CLI. Keep the original signing keys in the build workflow.
+
+From the product root, set `REPO` to `atlifylabs/<slug>` and `TAG` to the annotated release tag. Select the successful push run for that tag and verify its head against the local tag target before downloading.
+
 ```bash
-# Monitor the triggered release workflow
-RUN_ID=$(gh run list -R atlifylabs/<slug> --workflow release.yml --limit 1 --json databaseId --jq '.[0].databaseId')
-gh run watch "$RUN_ID" -R atlifylabs/<slug> --exit-status
-
-# Verify release title, tag, and uploaded assets
-gh release view vX.Y.Z -R atlifylabs/<slug> --json name,tagName,url,assets --jq '{name,tagName,url,assets:[.assets[].name]}'
-
-# For Skriv, verify routing through the final HTTP response
-curl -fsSLI "https://releases.atlify.com/skriv/latest.json"
+set -euo pipefail
+test "$(gh api user --jq .login)" = kongeskog
+test "$(git cat-file -t "$TAG")" = tag
+test "$(git for-each-ref --format='%(taggername) %(taggeremail)' "refs/tags/$TAG")" = 'kongeskog <330192975+kongeskog@users.noreply.github.com>'
+HEAD_SHA=$(git rev-parse "$TAG^{commit}")
+RUN_ID=$(gh run list -R "$REPO" --workflow release.yml --event push --commit "$HEAD_SHA" \
+  --json headBranch,databaseId --jq ".[] | select(.headBranch == \"$TAG\") | .databaseId" | head -1)
+test -n "$RUN_ID"
+gh run watch "$RUN_ID" -R "$REPO" --exit-status
+BUNDLE=$(mktemp -d)
+gh run download "$RUN_ID" -R "$REPO" -n release-bundle -D "$BUNDLE"
+(cd "$BUNDLE" && sha256sum -c SHA256SUMS.txt)
 ```
+
+Inspect the entire file list, including detached signatures and manifests. Require all expected targets for a first publication. Check the product and version in each signed manifest, verify signatures against the public key in the tagged source, and compare the Android package ID, signing certificate and build number with the previous public APK. For a partial rebuild, verify unchanged files from the existing release alongside the new files.
+
+For a new stable tag, set `TITLE` and `NOTES` (a reviewed Markdown file outside the bundle). Include manual upgrade guidance when needed. Stage a draft and verify its author, asset uploaders, exact file set and SHA-256 digests before making it public. Never overwrite an existing release with these commands.
+
+```bash
+test "$(gh api user --jq .login)" = kongeskog
+gh release create "$TAG" "$BUNDLE"/* -R "$REPO" --verify-tag --draft --title "$TITLE" --notes-file "$NOTES"
+gh release view "$TAG" -R "$REPO" --json author,tagName,assets,isDraft
+```
+
+After the draft passes verification, run `gh release edit "$TAG" -R "$REPO" --draft=false --latest`. Check the published release and download routes. For Skriv, verify the final response from `https://releases.atlify.com/skriv/latest.json`. Keep prereleases off the stable channel.
 
 ---
 
@@ -145,10 +165,10 @@ curl -fsSLI "https://releases.atlify.com/skriv/latest.json"
 
 ## 5. Rebuilding a Single Platform or Re-Running a Failed Job
 
-Inspect the inputs and checkout ref in `release.yml` before dispatching. Skriv, Lytt and Tavle offer platform selection. A partial rebuild needs a signed release for that exact tag. The first publication must use all platforms. Heim rebuilds its matrix. Rebuilding may replace existing assets. Check all affected checksums and signatures before announcing a release.
+Inspect the inputs and checkout ref in `release.yml` before dispatching. Skriv, Lytt and Tavle offer platform selection. A partial rebuild needs a signed release for that exact tag. The first publication must use all platforms. Heim rebuilds its matrix. A rebuild stages a new bundle for review. Replacing a published asset requires an explicit maintainer decision. Check all affected checksums and signatures before announcing a release.
 
 ```bash
-gh workflow run release.yml -R atlifylabs/<slug> -f tag=vX.Y.Z
+gh workflow run release.yml -R atlifylabs/<slug> --ref vX.Y.Z -f tag=vX.Y.Z
 ```
 
 ---

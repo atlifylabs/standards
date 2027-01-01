@@ -34,6 +34,17 @@ cargo = Path("Cargo.toml")
 if cargo.exists():
     update(cargo, r'(^\[(?:workspace\.)?package\][^\[]*?^version\s*=\s*")[^"]+(")', version)
 
+# The Windows shell reads both the numeric version and the locale-specific strings.
+for rc in sorted(Path("crates").glob("*/assets/*.rc")):
+    if "VERSIONINFO" not in rc.read_text():
+        continue
+    if major > 65535:
+        parser.error("Windows version fields must fit in 16 bits")
+    for field in ("FILEVERSION", "PRODUCTVERSION"):
+        update(rc, rf"^([ \t]*{field}[ \t]+)\d+,\d+,\d+,\d+([ \t]*)$", f"{major},{minor},{patch},0")
+    for field in ("FileVersion", "ProductVersion"):
+        update(rc, rf'^([ \t]*VALUE[ \t]+"{field}",[ \t]*")[^"]+("[ \t]*)$', version)
+
 for directory in (Path("apps/android"), Path("android"), Path(".")):
     gradle = directory / "app/build.gradle.kts"
     properties = directory / "gradle.properties"
