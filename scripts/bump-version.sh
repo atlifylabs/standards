@@ -49,7 +49,7 @@ for directory in (Path("apps/android"), Path("android"), Path(".")):
 
 signal = Path("rust/crates/still-signal/src/env.rs")
 if signal.exists():
-    update(signal, r'(pub const USER_AGENT: &str = "Still/)[^"]+(";)', version)
+    update(signal, r'(pub const USER_AGENT: &str = "(?:Hvisk|Still)/)[^"]+(";)', version)
 
 ios = Path("apps/ios/project.yml")
 if ios.exists():

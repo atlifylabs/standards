@@ -100,7 +100,7 @@ def product_version(repo):
             builds.add(int(field(gradle, r"versionCode\s*=\s*(\d+)")))
         if repo.name == "hvisk":
             env = (repo / "rust/crates/still-signal/src/env.rs").read_text()
-            versions.add(field(env, r'USER_AGENT: &str = "Still/([^"]+)";'))
+            versions.add(field(env, r'USER_AGENT: &str = "(?:Hvisk|Still)/([^"]+)";'))
     ios = repo / "apps/ios/project.yml"
     if ios.exists():
         text = ios.read_text()
