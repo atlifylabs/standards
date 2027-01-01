@@ -116,6 +116,16 @@ def product_version(repo):
     return "v" + version
 
 
+def showcase_assets(catalog):
+    """Account for older checkouts and both variants of every site-owned frame."""
+    assets = set(re.findall(r'rawAsset\("([\w-]+)", "([^"]+)"\)', catalog))
+    pairs = re.findall(r'mediaPair\(\s*"([\w-]+)",\s*"([\w-]+)"\s*,?\s*\)', catalog)
+    for app, name in pairs:
+        for theme in ("light", "dark"):
+            assets.add(("web", f"public/media/{app}/{name}-{theme}.png"))
+    return sorted(assets)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--history", action="store_true", help="also check origin/main identities and co-author lines")
@@ -156,7 +166,7 @@ def main():
         errors.append(f"{exceptions} distinct commits require identity review")
     if len(set(repos)) != len(repos) or not repos or set(releases) - set(repos):
         errors.append("check repository registration in AGENTS.md")
-    assets = re.findall(r'rawAsset\("([\w-]+)", "([^"]+)"\)', catalog)
+    assets = showcase_assets(catalog)
     if not assets:
         errors.append("no website showcase assets found, check catalog format")
     for name, path in assets:

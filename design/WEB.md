@@ -23,5 +23,6 @@ Just as Atlify shares native UI components per OS across `sdk` (`atlify-gpui`), 
 - **Editorial Screenshots (Never Dump):**
   - Never dump a raw wall of 10+ screenshots onto a page. Curate 1 primary hero moment plus 2–3 intentional feature spotlights with clear explanations, placing additional screens behind an optional collapsed drawer.
   - Screenshots follow the site's active Light/Dark theme automatically (via `useIsDark()`), smoothly crossfading between real Light and Dark app captures. Never use gimmicky split-sliders or per-image theme toggles.
+  - Every gallery entry, enlarged view and animation frame needs a matching capture in both themes. Use `mediaPair("app", "screen")` in the website catalog and keep both PNGs in `web/public/media/<app>/`. Use synthetic data, keep QR codes readable, and give motion demos a still view for reduced motion. `npm test` in `web` validates the pairs.
   - All Atlify apps (desktop, standard mobile, and E-Ink) should ship real Light and Dark themes so every showcase screenshot and recording matches the site seamlessly.
 - **Privacy:** Zero analytics scripts, zero tracking cookies, zero third-party beacons.
