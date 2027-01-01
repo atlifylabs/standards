@@ -10,6 +10,7 @@
 
 | Document | Scope |
 |---|---|
+| [`ARCHITECTURE.md`](./ARCHITECTURE.md) | Device roles, direct sessions, optional Heim replication and recovery |
 | [`WORKSPACE.md`](./WORKSPACE.md) | Repository map, current integrations, release gaps, and cross-repo checks |
 | [`AGENTS.md`](./AGENTS.md) | Org-wide engineering, privacy, testing, and AI agent rules |
 | [`BRANDING.md`](./BRANDING.md) | Norwegian naming registry, GitHub description format, and `atlify.com` domain anchoring |

@@ -1,0 +1,18 @@
+[package]
+name = "heim-interop"
+edition = "2024"
+version = "0.1.0"
+publish = false
+license = "Apache-2.0"
+
+# Cross-repository verification only. Released apps keep their SDK tags.
+[dependencies]
+anyhow = "1"
+atlify-heim = { path = "../../../sdk/crates/atlify-heim" }
+lytt-core = { path = "../../../lytt/crates/lytt-core" }
+skriv-store = { path = "../../../skriv/crates/skriv-store" }
+postcard = { version = "1", features = ["use-std"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }

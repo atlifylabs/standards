@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>How devices connect · Atlify</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--bg:#fff;--panel:#f7f7f9;--fg:#111;--sub:#49494f;--edge:#dedee4;--muted:#666670;--live:#147438;--tint:#ecf8f0;--wait:#955016;--pattern:#dadade}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0a0a0a;--panel:#141415;--fg:#ededed;--sub:#c4c4ca;--edge:#313133;--muted:#a1a1aa;--live:#6cdb94;--tint:#10261b;--wait:#f1ba71;--pattern:#29292d}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 Geist,Inter,system-ui,sans-serif}
+header,main,footer{max-width:1100px;margin:auto;padding:0 34px}
+header,.brand,.section-head,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:78px}.brand{gap:8px;letter-spacing:-.4px;font-size:18px;font-weight:670}.brand svg{width:31px;height:31px}
+small,.tag,dt{font:12px/1.4 'Geist Mono',Consolas,monospace;letter-spacing:.035em;color:var(--muted)}
+.brand small{margin-left:10px;padding-left:16px;border-left:1px solid var(--edge)}
+h1{font-size:clamp(31px,4.2vw,46px);letter-spacing:-.045em;line-height:1.1;margin:28px 0 10px;font-weight:650}
+p{margin:0;color:var(--sub)}.intro{font-size:16px;max-width:66ch}
+button,select{background:var(--bg);color:var(--fg);border:1px solid var(--edge);border-radius:7px;font:inherit;padding:8px 12px;cursor:pointer}
+button:hover,select:hover{background:var(--panel);border-color:var(--muted)}
+#theme,#reset{font-size:13px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(265px,320px);gap:30px;margin-top:30px;border-top:1px solid var(--edge);padding-top:24px}
+section{min-width:0}
+h2{margin:0;font-size:18px;line-height:1.3;font-weight:610;letter-spacing:-.035em}
+.controls{grid-column:2;grid-row:1;border-left:1px solid var(--edge);padding-left:26px}
+select{display:block;width:100%;font-size:15px;font-weight:520;min-height:44px;margin:14px 0 18px;text-overflow:ellipsis}
+.row{cursor:pointer;min-height:48px;margin:0;border-top:1px solid var(--edge);font-size:14px}
+input{accent-color:var(--live);width:19px;height:19px;flex-shrink:0;cursor:pointer}
+.row:has(input:disabled){color:var(--muted);cursor:default}
+.row[hidden]{display:none}
+.help{font-size:13px;margin-top:15px;line-height:1.55}
+#map{position:relative;height:300px;margin:14px 0 20px;background:radial-gradient(var(--pattern) .8px,transparent .9px) 1px 2px / 15px 15px,var(--panel);border:1px solid var(--edge);border-radius:12px;overflow:hidden}
+#lines{position:absolute;inset:0;width:100%;height:100%}
+path.route{fill:none;stroke:var(--edge);stroke-width:1.8;stroke-dasharray:5 6;vector-effect:non-scaling-stroke}
+path.route.active{stroke:var(--live);stroke-dasharray:none;stroke-width:2.2}
+.node,.path-tag{position:absolute;transform:translate(-50%,-50%);text-align:center;background:var(--bg);border:1px solid var(--edge);border-radius:10px}
+.node{width:clamp(96px,27%,146px);padding:13px 6px 11px;line-height:1.25}
+.node svg{display:block;width:26px;height:26px;margin:0 auto 7px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round}
+.node b{font-size:15px;font-weight:600}.node span{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.node.live{border-color:var(--live)}.node.live span{color:var(--live)}
+#origin{left:17%;top:29%}#dest{left:83%;top:29%}#home{left:50%;top:76%}
+.path-tag{left:50%;top:29%;font:12px/1.4 'Geist Mono',monospace;color:var(--muted);padding:5px 9px;border-radius:5px}
+.path-tag.live,#status.live{color:var(--live);background:var(--tint);border-color:var(--live)}
+#status{font-size:12px;color:var(--wait);font-weight:600}
+#result{font-size:24px;font-weight:600;letter-spacing:-.035em;line-height:1.2;margin:0 0 8px}
+dl{margin:20px 0 0}dl div{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:baseline;border-top:1px solid var(--edge);padding:11px 0}
+dd{font-size:14px;margin:0;line-height:1.45}
+footer{border-top:1px solid var(--edge);margin-top:36px;padding-block:16px 28px;color:var(--muted);font-size:12px;flex-wrap:wrap}
+a{color:inherit;text-underline-offset:3px}
+@media(max-width:785px){header,main,footer{padding-inline:20px}header{height:60px}.layout{grid-template-columns:1fr}.controls{grid-column:auto;grid-row:auto;border:0;padding:0}.switches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}h1{margin-top:15px}.row{gap:5px}#map{height:266px}.help{margin-top:7px}}
+@media(max-width:480px){.brand small{display:none}.switches{column-gap:10px}.row{font-size:13px}.node{width:31%;padding:9px 1px}.node b{font-size:13px}.node span{font-size:11px}.node svg{width:22px;height:22px}.path-tag{font-size:11px;padding:4px;max-width:31%}dl div{grid-template-columns:74px 1fr}#status{max-width:48%;text-align:right}.intro{font-size:14px}#result{font-size:21px}.layout{margin-top:17px;gap:16px;padding-top:14px}#map{height:229px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Atlify Master Mark: Hex Node (isometric hexagonal @ mesh, monochrome E-Ink & Retina native) -->
+  <path d="M41.5 26.5L32 21L22.5 26.5V37.5L32 43L41.5 37.5V26.5Z" stroke="currentColor" stroke-width="4.6" stroke-linejoin="round"/>
+  <path d="M41.5 37.5L47.5 41L53 37.8V20.2L32 8L11 20.2V43.8L32 56L45.5 48.2" stroke="currentColor" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="32" cy="32" r="3.4" fill="currentColor"/>
+</svg> Atlify <small>Network design</small></div><button id="theme" type="button">Dark mode</button></header>
+<main>
+<h1>How devices stay in sync</h1>
+<p class="intro">Choose what you’re doing, then change which devices can connect. See what happens now and what can safely wait.</p>
+<div class="layout">
+<section class="controls" aria-label="Scenario">
+<div class="section-head"><h2><label for="job">Try a scenario</label></h2><button type="button" id="reset">Reset</button></div>
+<select id="job">
+<option value="resume">Lytt · Save a listening position</option>
+<option value="draft">Skriv · Edit a draft</option>
+<option value="sms">Skriv · Send a message</option>
+<option value="ark">Ark · Edit a note</option>
+<option value="todo">Liste · Complete a task</option>
+<option value="tavle">Tavle · Add a board comment</option>
+<option value="screen">Skjerm · Control a screen</option>
+<option value="clipboard">Utklipp · Paste now</option>
+<option value="keep">Utklipp · Save a clipping</option>
+<option value="file">Slipp · Offer a file</option>
+</select>
+<div class="switches">
+<label class="row"><span id="awake-label">Laptop awake</span><input type="checkbox" id="awake"></label>
+<label class="row">Direct path available<input type="checkbox" id="direct" checked></label>
+<label class="row">Relay available and allowed<input type="checkbox" id="relay"></label>
+<label class="row" id="consent-row" hidden>Live approval given<input type="checkbox" id="consent"></label>
+<label class="row" id="copy-row"><span id="copy-label">Home sync enabled</span><input type="checkbox" id="copy" checked></label>
+<label class="row">Heim reachable<input type="checkbox" id="online" checked></label>
+</div>
+<p id="hint" class="help"></p>
+</section>
+<section aria-label="Routing decision" aria-live="polite">
+<div class="section-head"><h2>Delivery path</h2><span id="status"></span></div>
+<div id="map" aria-hidden="true">
+<svg id="lines" viewBox="0 0 100 100" preserveAspectRatio="none">
+<path class="route" id="peer" d="M17 29H83"/><path class="route" id="tohome" d="M17 29V69Q17 76 24 76H50"/>
+<path class="route" id="fromhome" d="M50 76H76Q83 76 83 69V29"/>
+</svg>
+<div class="node" id="origin"><svg viewBox="0 0 24 24"></svg><b></b><span></span></div>
+<div class="node" id="dest"><svg viewBox="0 0 24 24"></svg><b></b><span></span></div>
+<div class="path-tag" id="path"></div>
+<div class="node" id="home"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10H3Z"/><rect x="8" y="13" width="8" height="4" rx="1"/></svg><b>Heim</b><span></span></div>
+</div>
+<h2 id="result"></h2><p id="now"></p>
+<dl><div><dt>Heim</dt><dd id="stored"></dd></div><div><dt>Later</dt><dd id="later"></dd></div></dl>
+</section>
+</div>
+</main>
+<footer><span>Proposed behavior · Offline simulation · No connection to your devices</span><a href="../ARCHITECTURE.md">Architecture document ↗</a></footer>
+<script>
+const $=id=>document.getElementById(id);
+const isDark=matchMedia('(prefers-color-scheme: dark)');
+function setTheme(dark){
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  $('theme').textContent=dark?'Light mode':'Dark mode';
+}
+setTheme(isDark.matches);
+$('theme').onclick=()=>setTheme(document.documentElement.dataset.theme!=='dark');
+isDark.addEventListener('change',e=>setTheme(e.matches));
+const phone='<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18.5h2"/>';
+const laptop='<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M2 20h20"/>';
+const policies={
+ resume:['A bookmark can wait. Pressing Play still happens on the listening device.','Resume at 24 min 10 s. A newer deliberate rewind wins over an older position.'],
+ draft:['Only a paired conversation can receive the draft.','Merge the draft with local edits. Nothing is sent to the recipient.'],
+ ark:['Two people can edit while apart.','Keep both revisions if the edits conflict. The author can review and merge them.'],
+ todo:['Completion and reopening are explicit edits.','Apply completion once. Editing the task title cannot reopen it.'],
+ tavle:['Only workspace-approved history can be mirrored.','Verify board membership and deduplicate the comment. No agent or task lease is created.'],
+ keep:['Only the item explicitly saved is eligible. Automatic clipboard history stays off.','Offer the item in saved history until its expiry. Never paste automatically.'],
+ file:['Assume both devices are verified and delivery later has a storage limit and expiry.','The recipient must accept before the file is saved. Never open it automatically.'],
+ screen:['Control requires a live grant on the computer. View and control are separate permissions.','Locking the laptop ends the session. On reconnect, request a new grant.'],
+ sms:['The paired phone has sole authority to send SMS.','Check for a phone receipt before retrying. A draft stays editable until a fresh send request.'],
+ clipboard:['One-shot paste requires consent and a live session. Use Save a clipping for deliberate retention.','Discard the paste request when the session ends.']
+};
+function draw(){
+ const key=$('job').value,live=['screen','sms','clipboard'].includes(key),file=key==='file';
+ const reversed=key==='sms'||key==='draft',owner=reversed?'Laptop':'Kompakt',other=reversed?'Kompakt':'Laptop';
+ const awake=$('awake').checked,direct=$('direct').checked,relay=$('relay').checked;
+ const route=awake&&(direct||relay),grant=$('consent').checked,peer=route&&(!live||grant);
+ const want=!live&&$('copy').checked,can=want&&$('online').checked;
+ const store=can&&(!file||!peer),save=!live&&!file;
+ $('awake-label').textContent=other+' awake';$('consent-row').hidden=!live;
+ $('consent').disabled=!route;$('copy-row').hidden=live;
+ $('copy-label').textContent=file?'Allow delivery later':'Home sync enabled';
+ $('online').disabled=live||!want;
+ $('hint').textContent=policies[key][0];
+ const set=(id,active)=>$(id).classList.toggle('live',active);
+ function node(id,title,detail,active){
+   $(id).querySelector('b').textContent=title;$(id).querySelector('span').textContent=detail;set(id,active);
+   if(id!=='home')$(id).querySelector('svg').innerHTML=title==='Kompakt'?phone:laptop;
+ }
+ $('peer').classList.toggle('active',peer);$('tohome').classList.toggle('active',store);
+ $('fromhome').classList.toggle('active',store&&awake&&!peer);
+ $('path').textContent=!awake?'Asleep':!route?'No route':!peer?'Approval':direct?'Direct':'Via relay';
+ set('path',peer);
+ node('origin',owner,save?'Saved here':file?'Original':'Request',true);
+ node('dest',other,!awake?'Asleep':peer?'Connected':route?'Approval':store?'Can fetch':'Out of reach',peer||(store&&awake));
+ node('home','Heim',live?'Live only':!want?'Off':!can?'Offline':store?'Encrypted':'Unused',store);
+ const why=!awake?other+' is asleep.':!route?'No permitted live route is available.':'The target has yet to approve.';
+ const path=direct?'directly':'through the permitted live relay';
+ let status,result,now;
+ if(live){
+  status=peer?'Live session':'No action taken';
+  result=peer?({sms:'The phone can send now',screen:'Start a live control session',clipboard:'Offer a one-time paste'})[key]:route?'Ask for approval':'Wait for a live connection';
+  now=peer?owner+' connects to '+other+' '+path+'. The target can refuse or end the operation.':why+' No command is queued.';
+ }else if(peer){
+  status=file?'Awaiting acceptance':'Live sync';
+  result=file?'Offer the file now':'Send the change now';
+  now=owner+' connects to '+other+' '+path+'. '+(file?'The original stays with the sender.':'The receiving app confirms after saving the edit.');
+ }else if(store){
+  status='Stored, awaiting receipt';result=awake?'Catch up through Heim':'Ready when '+other+' wakes';
+  now=why+' '+owner+' sends an encrypted copy to Heim. '+other+' can retrieve it when connected to Heim.';
+ }else{
+  status='Local only';result=file?'Keep the original here':'Saved on '+owner;
+  now=why+' '+(file?'Try the offer again when the recipient is reachable.':'Editing continues. Sync resumes when an approved route is available.');
+ }
+ $('status').textContent=status;set('status',peer);
+ $('result').textContent=result;$('now').textContent=now;
+ $('stored').textContent=live?'No session data or commands are stored.':!want?'Disabled for this action.':!can?'Unreachable. The source keeps its copy.':store?(file?'Hold an encrypted copy until acceptance or expiry.':'Hold an encrypted revision. A storage receipt confirms storage only.'):'This transfer can go straight to the recipient.';
+ $('later').textContent=policies[key][1];
+}
+$('job').addEventListener('change',()=>{$('consent').checked=false;$('copy').checked=!['file','keep'].includes($('job').value);draw()});
+document.querySelectorAll('.row input').forEach(input=>input.addEventListener('change',()=>{
+ if(['awake','direct','relay'].includes(input.id))$('consent').checked=false;
+ draw();
+}));
+$('reset').onclick=()=>{$('job').selectedIndex=0;document.querySelectorAll('.row input').forEach(x=>x.checked=x.defaultChecked);draw()};
+draw();
+</script>
+</body>
+</html>

@@ -1,6 +1,8 @@
 # RFC-0004 — Personal home node (Heim)
 
-The goal is asynchronous catch-up between devices that are rarely awake at the same time. A user-operated node keeps encrypted copies while the apps retain the keys. The daemon exists. Product clients still need to implement the replica protocol. Direct sync between two apps does not automatically include Heim.
+The goal is asynchronous catch-up between devices that are rarely awake at the same time. A user-operated node keeps encrypted copies while the apps retain the keys. Heim 0.2 serves this protocol. The SDK client and Ark command-line example are a development preview. Released mobile and desktop apps use their existing peer protocols. Direct sync between two apps does not automatically include Heim.
+
+See the [network architecture](../ARCHITECTURE.md) for delivery paths, data ownership and safety boundaries.
 
 ## Current protocol
 

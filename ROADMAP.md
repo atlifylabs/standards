@@ -2,6 +2,8 @@
 
 Atlify builds **the interconnected OS for humans**: open-source, offline-first software written in Rust and synced peer-to-peer over Iroh across E-Ink phones, desktops, mobile devices, and your own always-on home node.
 
+Start with the [device and Home architecture](ARCHITECTURE.md). The [interactive routing explorer](design/network.html) runs offline after download.
+
 The platform has four reusable layers. Products adopt the pieces they need. See the [workspace map](WORKSPACE.md) for current dependencies and release readiness.
 
 1. Iroh transport and identity (`atlify-net`, `atlify-identity`, `relay`)
@@ -42,7 +44,9 @@ The platform has four reusable layers. Products adopt the pieces they need. See 
 
 - [ ] Exercise app signing and update verification with clean installs and older clients. Keep manual downloads available.
 - [ ] Run an ambient E-Ink display from a local aggregate Heim snapshot. Show the last successful observation time and handle stale readings.
-- [ ] Select one Heim client, define its trust boundary, and demonstrate offline catch-up with disposable data before enabling the feature. See [RFC-0004](rfcs/RFC-0004-personal-home-node.md).
+- [x] Demonstrate encrypted catch-up with two disposable clients, a restarted Heim 0.2 daemon and conflicting Ark revisions. See [RFC-0004](rfcs/RFC-0004-personal-home-node.md).
+- [ ] Pilot optional Lytt progress and Skriv draft sync. Show local, stored and received states separately. Keep the current peer paths available.
+- [ ] Validate a recovery checkpoint and key rotation before enabling a personal archive or inviting additional users.
 
 ## Wave 2 — Independent Ecosystem
 
@@ -52,6 +56,18 @@ The platform has four reusable layers. Products adopt the pieces they need. See 
 | **Kompakt Classics** | — | Stock phone utilities | Evaluate migrating `kalmer`, `chess-plus-plus`, `knock`, `airgap`, `dowse` |
 
 ---
+
+## Personal utilities and handoff
+
+These are working names. Sequence the first prototypes by which user problem and network behavior they exercise. Existing clients remain independently useful.
+
+| Order | Proposal | First useful experience | Home policy |
+|---|---|---|---|
+| 1 | **Ark (Paper)** | Write notes offline and review conflicting Markdown revisions on another device. | Optional history per notebook. |
+| 2 | **Liste (List)** | A personal to-do list with one-tap completion, reopen, due dates and offline edits. | Optional task history. Reminders run on chosen devices. |
+| 3 | **Slipp (Drop)** | Offer a nearby file to a verified device, accept, transfer and resume. | Direct first. Add a deliberate *Deliver later* option after expiry and quotas work. |
+| 4 | **Utklipp (Clippings)** | Save and retrieve selected clipboard items across devices. | Persist explicit saves only. Require clear-all, retention and sensitive-item controls. |
+| 5 | **Skjerm (Screen)** | View a trusted remote desktop. Request keyboard or pointer control separately. | Live session only. Disconnect on lock and expose a local stop control. |
 
 ## Wave 3 — Core SaaS Replacements
 
