@@ -21,3 +21,15 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           TIP: ${{ github.event.pull_request.head.sha || github.sha }}
         run: scripts/privacy-scan.sh . --range "$BASE..$TIP"
+
+  desktop-signing:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends minisign
+          cargo install gpui-updater-release --version '=0.5.4' --features cli --locked
+      - run: scripts/tests/sign-desktop.sh

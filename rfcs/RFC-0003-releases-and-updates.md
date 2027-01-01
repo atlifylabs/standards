@@ -12,8 +12,8 @@ Use `https://releases.atlify.com/<slug>/latest.json` for new desktop clients usi
 | Product | Published format at the reviewed tag | Release gate |
 |---|---|---|
 | Skriv `v0.2.0` | `latest.json`, detached minisign signatures and checksums | Test strict signature verification and expected version against the embedded public key. |
-| Lytt `v0.1.0` | Manual downloads and checksums | Provision an independent signing key, embed its public key and test signed manifests before enabling self-update. |
-| Tavle `v0.2.0` | `manifest.json` and checksums, no detached manifest signature | Its client uses GitHub and an Ed25519 manifest path. Require a verified signature before automated installation. Preserve existing clients during any transition. |
+| Lytt `v0.1.0` | Manual downloads and checksums | Install the next build manually. It embeds an independent Minisign key and provides an on-demand check in Settings. |
+| Tavle `v0.2.0` | `manifest.json` and checksums, no detached manifest signature | Install the next build manually. New clients require the Ed25519 signature for `releases.atlify.com/tavle/manifest.json` before reading the asset list. |
 | Heim, Gnist, Hvisk | GitHub download assets and checksums | Follow platform-specific install procedures. Preserve installed Android signing keys and validated lineage. |
 
 For the shared desktop updater, require `Verification::Strict` and `VersionBinding::Required`. Give every product its own signing key. Reject modified payloads, missing signatures and unexpected versions. Checksums help detect damaged downloads. A checksum downloaded alongside an artifact cannot independently authenticate the publisher.

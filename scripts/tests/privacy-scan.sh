@@ -54,7 +54,9 @@ reject . --bin "$tmp/app.apk"
 grep -q "could not scan .*app.apk" "$tmp/log"
 "$scan" . --bin README.md
 
-# Synthetic commits stay inside the disposable fixture.
+# Synthetic commits stay inside the disposable fixture. Use its local config
+# even when the caller sets an explicit identity for production commits.
+unset GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL
 git config user.name kongeskog
 git config user.email 330192975+kongeskog@users.noreply.github.com
 git commit -qm "clean"

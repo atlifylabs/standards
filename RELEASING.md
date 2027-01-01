@@ -11,8 +11,8 @@ Every product repo follows one of four standardized release shapes. Use annotate
 
 | Archetype | Repos | Artifacts Published | Auto-Update Manifest |
 | --- | --- | --- | --- |
-| **Desktop + E-Ink Android** | `skriv`, `lytt` | `<slug>-<ver>-android-arm64.apk`, `<slug>-<ver>-windows-x86_64.exe`, `<slug>-<ver>-macos-arm64.dmg`, `<slug>-<ver>-linux-x86_64.tar.gz`, `SHA256SUMS.txt` | Skriv publishes `latest.json` and detached signatures. Lytt uses manual downloads. |
-| **Desktop + CLI + Daemon** | `tavle` | `tavle-<ver>-macos-arm64.dmg`, `tavle-<ver>-macos-arm64.tar.gz`, `tavle-<ver>-windows-x86_64.zip`, `tavle-<ver>-linux-x86_64.tar.gz`, `SHA256SUMS.txt` | `manifest.json` (+ optional `manifest.json.sig`) |
+| **Desktop + E-Ink Android** | `skriv`, `lytt` | `<slug>-<ver>-android-arm64.apk`, `<slug>-<ver>-windows-x86_64.exe`, `<slug>-<ver>-macos-arm64.dmg`, `<slug>-<ver>-linux-x86_64.tar.gz`, `SHA256SUMS.txt` | New builds require `latest.json` and detached Minisign signatures. Lytt 0.1.0 requires a manual upgrade. |
+| **Desktop + CLI + Daemon** | `tavle` | `tavle-<ver>-macos-arm64.dmg`, `tavle-<ver>-macos-arm64.tar.gz`, `tavle-<ver>-windows-x86_64.zip`, `tavle-<ver>-linux-x86_64.tar.gz`, `SHA256SUMS.txt` | `manifest.json` and mandatory `manifest.json.sig` in new builds. Tavle 0.2.0 requires a manual upgrade. |
 | **E-Ink Android Only** | `gnist`, `hvisk` | `<slug>-<ver>-android.apk`, `SHA256SUMS.txt` | GitHub Releases (`github.com/atlifylabs/<slug>/releases/latest`) |
 | **Always-On Home Node / Server** | `heim` | `heim-<ver>-linux-x86_64.tar.gz`, `heim-<ver>-linux-aarch64.tar.gz`, `heim-<ver>-macos-arm64.tar.gz`, `SHA256SUMS.txt` (+ `deploy/heim.service` inside Linux tarballs) | GitHub Releases and a source Dockerfile |
 
@@ -25,13 +25,32 @@ Supply private keystores, signing keys and relay tokens through repository secre
 | Repo | Required Secrets | Optional Secrets |
 | --- | --- | --- |
 | `skriv` | `ATLIFY_RELAY_TOKEN`, `SKRIV_KEYSTORE_B64`, `SKRIV_KEYSTORE_PASSWORD`, `SKRIV_MINISIGN_KEY` | — |
-| `lytt` | `ATLIFY_RELAY_TOKEN`, `LYTT_KEYSTORE_B64`, `LYTT_KEYSTORE_PASSWORD`, `LYTT_KEY_ALIAS`, `LYTT_KEY_PASSWORD` | — |
+| `lytt` | `ATLIFY_RELAY_TOKEN`, `LYTT_KEYSTORE_B64`, `LYTT_KEYSTORE_PASSWORD`, `LYTT_KEY_ALIAS`, `LYTT_KEY_PASSWORD`, `LYTT_MINISIGN_KEY` | — |
 | `gnist` | `GNIST_KEYSTORE_B64`, `GNIST_KEYSTORE_PASSWORD`, `GNIST_KEY_ALIAS`, `GNIST_KEY_PASSWORD` | — |
 | `hvisk` | `HVISK_KEYSTORE_B64`, `HVISK_KEYSTORE_PASSWORD`, `HVISK_KEYSTORE_ALIAS` | `HVISK_SIGNING_LINEAGE_B64` (APK v3 key rotation lineage) |
-| `tavle` | `ATLIFY_RELAY_TOKEN` | `ATLIFY_BOARD_RELEASE_SIGNING_KEY` (legacy fallback `ATLIFY_RELEASE_SIGNING_KEY`) |
+| `tavle` | `ATLIFY_RELAY_TOKEN`, `TAVLE_RELEASE_SIGNING_KEY` | — |
 | `heim` | `ATLIFY_RELAY_TOKEN` | — |
 
 The `relay` authenticated smoke test needs a separate `ATLIFY_RELAY_TOKEN`. The public metrics monitor can run without a token. A successful metrics read does not establish authenticated relay connectivity.
+
+### Signing desktop releases
+
+Skriv and Lytt embed their own `release/minisign.pub`. Both workflows pin
+[the shared signing script](scripts/sign-desktop.sh) by commit. Test changes with
+`scripts/tests/sign-desktop.sh`, `minisign` and `gpui-updater-release` 0.5.4.
+Supply the full secret key file to the corresponding repository secret. The workflow
+checks the key pair, signs each desktop installer, binds its version, and signs
+both the update manifest and the complete checksum list.
+
+Tavle embeds `release/manifest.pub`. Its signing secret holds a hex-encoded 32-byte
+Ed25519 seed. Keep the existing v1 domain separator. The signed manifest authenticates
+each platform digest. Verify the signature against the embedded public key before
+trusting a download. Never substitute a shared organization signing key.
+
+Keep a separate protected backup of each key. A key change requires a transition
+trusted by already installed clients or a manual install of a new trusted build.
+Keep the old downloads intact. For the first signed Lytt and Tavle releases, use new
+version tags, publish all platforms together and explain the manual upgrade.
 
 ### Setting or Rotating a Secret
 Always pipe from local files or stdin so secret values never appear in shell history:
@@ -126,7 +145,7 @@ curl -fsSLI "https://releases.atlify.com/skriv/latest.json"
 
 ## 5. Rebuilding a Single Platform or Re-Running a Failed Job
 
-Inspect the inputs and checkout ref in `release.yml` before dispatching. Skriv, Lytt and Tavle offer platform selection. Heim rebuilds its matrix. Rebuilding may replace existing assets. Check all affected checksums and signatures before announcing a release.
+Inspect the inputs and checkout ref in `release.yml` before dispatching. Skriv, Lytt and Tavle offer platform selection. A partial rebuild needs a signed release for that exact tag. The first publication must use all platforms. Heim rebuilds its matrix. Rebuilding may replace existing assets. Check all affected checksums and signatures before announcing a release.
 
 ```bash
 gh workflow run release.yml -R atlifylabs/<slug> -f tag=vX.Y.Z
