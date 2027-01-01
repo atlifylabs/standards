@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline checks for sibling Atlify repositories. Requires Python 3.11+ and Git."""
+"""Check sibling Atlify repositories. Offline unless --published is selected."""
 
 import argparse
 import json
@@ -26,17 +26,45 @@ PROTOCOLS = {
 
 
 def git(repo, *args):
-    return subprocess.check_output(["git", "-C", repo, *args], text=True).strip()
+    return subprocess.check_output(["git", "--no-replace-objects", "-C", repo, *args], text=True).strip()
 
 
-def history(repo):
-    """Count unique exceptions on published main without printing identities or messages."""
-    log = git(repo, "log", "origin/main", "--format=%an <%ae>%x00%cn <%ce>%x00%B%x00")
+def published_refs(repo):
+    """Use exact published object IDs, even if a local branch or tag is stale."""
+    lines = git(repo, "ls-remote", "--refs", "--heads", "--tags", "origin").splitlines()
+    refs = {name: oid for oid, name in (line.split("\t") for line in lines)}
+    if "refs/heads/main" not in refs:
+        raise ValueError("origin did not advertise main")
+    tags = [oid for name, oid in refs.items() if name.startswith("refs/tags/")]
+    for oid in tags:
+        # A lightweight tag points directly at a commit. Check every tagger
+        # when annotated tags point at other tags.
+        while git(repo, "cat-file", "-t", oid) == "tag":
+            headers, _, message = git(repo, "cat-file", "tag", oid).partition("\n\n")
+            tagger = re.search(r"^tagger (.+) \d+ [+-]\d{4}$", headers, re.M)
+            if not tagger or tagger[1] != IDENTITY or COAUTHOR.search(message):
+                raise ValueError("published tag requires identity review")
+            oid = field(headers, r"^object ([0-9a-f]+)$")
+        if git(repo, "cat-file", "-t", oid) != "commit":
+            raise ValueError("published tag does not resolve to a commit")
+    print(f"  {repo.name}: {len(refs) - len(tags)} published branches, {len(tags)} tags")
+    return sorted(set(refs.values()))
+
+
+COAUTHOR = re.compile(r"^[ \t]*co-authored-by\s*:", re.I | re.M)
+
+
+def history(repo, *, published=False):
+    """Count each reachable commit once without printing identities or messages."""
+    if git(repo, "rev-parse", "--is-shallow-repository") == "true":
+        raise ValueError("fetch full history before auditing")
+    tips = published_refs(repo) if published else ["refs/remotes/origin/main"]
+    log = git(repo, "log", "--format=%an <%ae>%x00%cn <%ce>%x00%B%x00", *tips, "--")
     fields = log.split("\0")
     commits = identities = trailers = 0
     for author, committer, message in zip(fields[0::3], fields[1::3], fields[2::3]):
         unexpected = author.lstrip("\n") != IDENTITY or committer != IDENTITY
-        credits = len(re.findall(r"^[ \t]*co-authored-by\s*:", message, re.I | re.M))
+        credits = len(COAUTHOR.findall(message))
         identities += unexpected
         trailers += credits
         commits += unexpected or credits > 0
@@ -91,6 +119,8 @@ def product_version(repo):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--history", action="store_true", help="also check origin/main identities and co-author lines")
+    parser.add_argument("--published", action="store_true",
+                        help="audit all live origin branches and tags using already fetched objects")
     parser.add_argument("--releases", action="store_true", help="require checkout versions to equal published web badges")
     args = parser.parse_args()
     standards = ROOT / "standards"
@@ -108,10 +138,8 @@ def main():
         if not (repo / "LICENSE").is_file() or not (repo / "README.md").is_file():
             errors.append(f"{name}: missing LICENSE or README")
         try:
-            if args.history:
-                if git(repo, "rev-parse", "--is-shallow-repository") == "true":
-                    errors.append(f"{name}: fetch full history before auditing")
-                exceptions += history(repo)
+            if args.history or args.published:
+                exceptions += history(repo, published=args.published)
             if name in PROTOCOLS:
                 text = (repo / PROTOCOLS[name]).read_text()
                 ids = re.findall(r'const \w*ALPN: &\[u8\] = b"([^"]+)"', text)
@@ -125,7 +153,7 @@ def main():
         except (OSError, KeyError, ValueError, subprocess.CalledProcessError) as exc:
             errors.append(f"{name}: {exc}")
     if exceptions:
-        errors.append(f"{exceptions} distinct commits on origin/main require identity review")
+        errors.append(f"{exceptions} distinct commits require identity review")
     if len(set(repos)) != len(repos) or not repos or set(releases) - set(repos):
         errors.append("check repository registration in AGENTS.md")
     assets = re.findall(r'rawAsset\("([\w-]+)", "([^"]+)"\)', catalog)

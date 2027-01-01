@@ -16,6 +16,7 @@ jobs:
       - run: scripts/tests/privacy-scan.sh
       - run: scripts/tests/bump-version.sh
       - run: scripts/tests/link-local.sh
+      - run: scripts/tests/published-history.sh
       - name: Scan tracked files and new commits
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}

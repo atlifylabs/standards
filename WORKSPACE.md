@@ -40,7 +40,7 @@ See [wire identifiers](rfcs/RFC-0001-iroh-transport-and-relays.md), [ticket hand
 - **Desktop.** Skriv and Tavle each have over 10,000 lines in their respective UI `app.rs` files. Extract panes with independent state and keyboard tests before moving shared widgets into the SDK. Lytt's player and Tavle's board need different interactions. The most useful shared tests cover palette roles, focus, zoom, search and offline indicators.
 - **Windows.** Skriv and Lytt carry identical `vendor/gpui_renderer_d3d11` snapshots. Compare them when upgrading GPUI. Prefer one upstream fix after testing Windows startup and shader compilation in both apps.
 - **Mobile.** Keep generated bindings out of view logic. Split the large Lytt screen collection by playback, library and settings. For Hvisk, isolate activity lifecycle and intents before extracting additional screens. For Gnist, test the BLE state machine with a fake transport before splitting the repository and phone-key code.
-- **Home display.** Start with a separate renderer and a timestamped local snapshot. The screen needs no node key or database access. Test stale data, daemon restart, power loss and repeated panel refresh. Delay private widgets until the owner has chosen a trust model.
+- **Home display.** Use the [Heim renderer](https://github.com/atlifylabs/heim/blob/main/deploy/panel.py) and a timestamped local snapshot. The screen needs no node key or database access. Test stale data, daemon restart, power loss and repeated panel refresh. Delay private widgets until the owner has chosen a trust model.
 
 ## Release and operations checklist
 
@@ -57,9 +57,22 @@ With Python 3.11+, Git and all sibling repos available, the offline check reads 
 ./standards/scripts/check-workspace.py
 ./standards/scripts/check-workspace.py --releases
 ./standards/scripts/check-workspace.py --history
+./standards/scripts/check-workspace.py --published --releases
 ./standards/scripts/privacy-scan.sh sdk --range origin/main..HEAD
 ```
 
 Use `--releases` at a release checkpoint to require exact agreement with the web catalog. Use `--history` after fetching complete histories to audit local `origin/main` references. It reports counts without publishing names and returns a failure on any exception. The privacy scanner checks tracked contents and outgoing metadata. Review screenshots, binaries and logs separately for identifiers a pattern cannot recognize.
+
+For an organization-wide identity review, `--published` queries each configured `origin`
+for live branch and tag IDs. It audits the commits reachable from those IDs and the
+taggers and messages of annotated tags. It does not use cached branch positions, change
+references, or push. Fetch complete histories and tags first. A missing object or an
+unreachable remote fails the check. The scope excludes external clones, GitHub pull
+request archives and release upload metadata.
+
+When integrating an approved pull request, verify its exact head against the single
+local commit and its base against the current remote `main`. Check CI for that head,
+scan the outgoing range and use the authorized fast-forward path in
+[VERSIONING.md](VERSIONING.md). Run the published audit after integration.
 
 In `web`, `npm run releases:check` compares that catalog to the latest stable GitHub releases over the network. `npm run releases:sync` writes the catalog for review. Run `npm test`, `npm run typecheck` and `npm run build` before deployment.
