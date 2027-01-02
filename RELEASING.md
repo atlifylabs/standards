@@ -155,6 +155,7 @@ After the draft passes verification, run `gh release edit "$TAG" -R "$REPO" --dr
 1. **Strip host build paths:** Every Rust release job MUST pass:
    - `RUSTFLAGS="--remap-path-prefix=$HOME=/build --remap-path-prefix=$GITHUB_WORKSPACE=/build"`
    - `CFLAGS="-ffile-prefix-map=$HOME=/build"` (Linux/macOS)
+   - When cross-compiling Windows previews with `cargo xwin` and `clang-cl` on Linux or WSL, also export `TARGET_CFLAGS="/clang:-ffile-prefix-map=$HOME=/build"` and `TARGET_CXXFLAGS="$TARGET_CFLAGS"`. Native sources such as `aws-lc-sys` can embed the absolute path of the Cargo registry via `__FILE__`. Verify the result with `../standards/scripts/privacy-scan.sh . --bin "$exe"` before sharing it.
 2. **BoltFFI version pinning:** Repos using BoltFFI (`skriv`, `lytt`, `hvisk`) pin `boltffi_cli` to `0.32.1` (`cargo install boltffi_cli --version 0.32.1 --locked`) and install `aarch64-linux-android` + `x86_64-linux-android` on the active toolchain from `rust-toolchain.toml`.
 3. **Preserve existing Android signing keys:** Never swap the signing keystore for apps already installed on user hardware (`gnist` preserves BLE vehicle keys; `hvisk` preserves Signal Room DB and APK v3 signing lineage; `skriv` preserves SMS sync state).
 4. **Clean up temp signing files:** Every Android release job MUST remove temporary `release.keystore`, `keystore.properties`, `local.properties`, and `.lineage` files in an `if: always()` step.

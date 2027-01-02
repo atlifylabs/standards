@@ -16,13 +16,14 @@ Use one sibling checkout per repository. Changing a library in this directory ca
 | [skriv](https://github.com/atlifylabs/skriv) | SMS/MMS phone and GPUI desktop | Keep all three installed pairing and sync ALPNs. Retain the Android package, signing key and existing data. |
 | [tavle](https://github.com/atlifylabs/tavle) | Workspace, CLI, desktop, mobile bridge and daemon | Own network, invite format and signed update protocol. The daemon runs the board protocol. |
 | [lytt](https://github.com/atlifylabs/lytt) | Player, media catalog, playback state and transfer | Keep playback and media usable offline. Verify SDK and Android dependency selection independently. |
+| Ark (Paper) | Desktop notes preview, backed by local SQLite and optional Heim history | Keep conflicting revisions until an explicit merge. Pins stay local. |
 | [heim](https://github.com/atlifylabs/heim) | User-operated replica server for opaque records and blobs | Node-wide access. Clients own encryption and need a dedicated integration before catch-up works. |
-| [gnist](https://github.com/atlifylabs/gnist) | Local BLE phone key and E-Ink vehicle controls | Preserve `com.kongeskog.car`, the signing key and vehicle pairing. Use demo fixtures for UI testing. |
-| [hvisk](https://github.com/atlifylabs/hvisk) | Signal Android client and Rust bridge | Preserve `com.kongeskog.still`, signing lineage, storage schema and GPL boundary. Review dependency updates separately from publication. |
+| [gnist](https://github.com/atlifylabs/gnist) | Local BLE phone key and E-Ink vehicle controls | Preserve `com.atlify.gnist`, the signing key and vehicle pairing. Use demo fixtures for UI testing. |
+| [hvisk](https://github.com/atlifylabs/hvisk) | Signal Android client and Rust bridge | Preserve `com.atlify.hvisk`, signing lineage, storage schema and GPL boundary. Review dependency updates separately from publication. |
 
 ## What actually interoperates
 
-Skriv, Lytt and Heim pin the Rust SDK at `v0.1.0` in the reviewed manifests. They share some building blocks but speak different protocols. Tavle maintains its own networking implementation. A relay forwards encrypted traffic between online peers. Heim stores opaque payloads for later retrieval. An operational relay cannot establish that a replica has accepted, retained or delivered an app's data.
+Released Skriv, Lytt and Heim builds pin the Rust SDK at `v0.1.0`. The development branches pin a reviewed SDK commit for Heim and Windows icons. Switch to a published SDK tag before a product release. They share some building blocks but speak different protocols. Tavle maintains its own networking implementation. A relay forwards encrypted traffic between online peers. Heim stores opaque payloads for later retrieval. An operational relay cannot establish that a replica has accepted, retained or delivered an app's data.
 
 | App | User-facing pairing or invitation | Path to test |
 |---|---|---|
@@ -38,7 +39,7 @@ See [wire identifiers](rfcs/RFC-0001-iroh-transport-and-relays.md), [ticket hand
 - **Web.** Keep theme, focus, copy feedback and status components in `web/packages/ui`. Test keyboard dismissal, failed clipboard access, denied storage and reduced motion. Exercise all routes at phone and desktop widths. Validate screenshots against both themes and show unknown, stale and retry states independently of normal relay data.
 - **Kompakt.** Use [the E-Ink rules](design/EINK.md). Lytt is the current shared-component consumer. Skriv and Hvisk have local UI modules, and Gnist uses Mudita controls directly. Start a migration with a simple settings row and compare both themes, text wrapping, tap targets and refresh behavior on hardware. Keep vehicle commands, messages and account state out of screenshot fixtures.
 - **Desktop.** Skriv and Tavle each have over 10,000 lines in their respective UI `app.rs` files. Extract panes with independent state and keyboard tests before moving shared widgets into the SDK. Lytt's player and Tavle's board need different interactions. The most useful shared tests cover palette roles, focus, zoom, search and offline indicators.
-- **Windows.** Skriv and Lytt carry identical `vendor/gpui_renderer_d3d11` snapshots. Compare them when upgrading GPUI. Prefer one upstream fix after testing Windows startup and shader compilation in both apps.
+- **Windows.** Skriv, Lytt and the Ark preview carry identical `vendor/gpui_renderer_d3d11` snapshots. Compare them when upgrading GPUI. Prefer one upstream fix after testing Windows startup and shader compilation in both apps.
 - **Mobile.** Keep generated bindings out of view logic. Split the large Lytt screen collection by playback, library and settings. For Hvisk, isolate activity lifecycle and intents before extracting additional screens. For Gnist, test the BLE state machine with a fake transport before splitting the repository and phone-key code.
 - **Home display.** Use the [Heim renderer](https://github.com/atlifylabs/heim/blob/main/deploy/panel.py) and a timestamped local snapshot. The screen needs no node key or database access. Test stale data, daemon restart, power loss and repeated panel refresh. Delay private widgets until the owner has chosen a trust model.
 
@@ -61,7 +62,7 @@ With Python 3.11+, Git and all sibling repos available, the offline check reads 
 ./standards/scripts/privacy-scan.sh sdk --range origin/main..HEAD
 ```
 
-Use `--releases` at a release checkpoint to require exact agreement with the web catalog. Use `--history` after fetching complete histories to audit local `origin/main` references. It reports counts without publishing names and returns a failure on any exception. The privacy scanner checks tracked contents and outgoing metadata. Review screenshots, binaries and logs separately for identifiers a pattern cannot recognize.
+Use `--releases` at a release checkpoint to require exact agreement with the web catalog. Use `--history` after fetching complete histories to audit local `origin/main` references. Where a repository has no `main` yet, refresh the default with `git remote set-head origin -a` after fetching. The check then uses that tracked default. It reports counts without publishing names and returns a failure on any exception. The privacy scanner checks tracked contents and outgoing metadata. Review screenshots, binaries and logs separately for identifiers a pattern cannot recognize.
 
 For an organization-wide identity review, `--published` queries each configured `origin`
 for live branch and tag IDs. It audits the commits reachable from those IDs and the

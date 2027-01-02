@@ -31,8 +31,8 @@ Our naming serves two audiences cleanly:
 | **`tavle`** | Board | *(no Android build)* | P2P Agent & Human Workspace | `Apache-2.0` | `com.atlify.tavle` *(reserved)* |
 | **`lytt`** | Listen | Lytt | Cross-Device Music & Podcast Player | `Apache-2.0` | `com.atlify.lytt` |
 | **`heim`** | Home | *(headless daemon)* | Always-On Encrypted Home Node | `Apache-2.0` | *(none)* |
-| **`gnist`** | Spark | Gnist | Offline BLE Tesla Phone Key | `Apache-2.0` | `com.kongeskog.car` *(live continuity)* |
-| **`hvisk`** | Whisper | Hvisk | E-Ink Signal Client | `GPL-3.0` | `com.kongeskog.still` *(live continuity)* |
+| **`gnist`** | Spark | Gnist | Offline BLE Tesla Phone Key | `Apache-2.0` | `com.atlify.gnist` |
+| **`hvisk`** | Whisper | Hvisk | E-Ink Signal Client | `GPL-3.0` | `com.atlify.hvisk` |
 
 ### Reserved Names (Wave 2–4)
 

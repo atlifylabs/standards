@@ -18,6 +18,7 @@ jobs:
       - run: scripts/tests/link-local.sh
       - run: scripts/tests/published-history.sh
       - run: python3 scripts/tests/showcase.py
+      - run: python3 scripts/tests/launchers.py
       - name: Scan tracked files and new commits
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}

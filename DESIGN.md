@@ -186,7 +186,7 @@ The official Atlify mark is the **Hex Node** (`assets/logos/atlify.svg`): an iso
 - On the web, `favicon.svg` adapts automatically to `prefers-color-scheme: dark`.
 - App marks (`skriv.svg`, `tavle.svg`, `lytt.svg`, `heim.svg`, `gnist.svg`, `hvisk.svg`) share the same geometric monochrome weight and adapt via `currentColor`.
 
-The SVGs in `assets/logos/` are the source for the app launchers, inline site logos and theme-aware README headings. From the workspace root, run `./standards/scripts/sync-brand.py --write --native` to regenerate resources across the sibling repositories, then `./standards/scripts/sync-brand.py --native` to check them. Native rendering uses the locked Rust renderer in Skriv. Launchers have a white tile for contrast on arbitrary wallpapers. E-Ink devices use pure black ink.
+The SVGs in `assets/logos/` are the source for the app launchers, inline site logos and theme-aware README headings. From the workspace root, run `./standards/scripts/sync-brand.py --write --native` to regenerate resources across the sibling repositories, then `./standards/scripts/sync-brand.py --native` to check them. Native rendering uses the locked Rust renderer in Skriv. Desktop launchers ship light and dark tiles. Windows icon resources 1 and 2 are light and dark respectively. Use the shell theme for shortcuts and the resolved app theme for running windows via `atlify_gpui::apply_window_icon`. E-Ink devices use pure black ink.
 
 ## Color & Theme Discipline
 
@@ -197,6 +197,8 @@ Every interface, visualization, and screenshot ships with **first-class Light an
 - **QR codes in Dark mode** always render black modules over a crisp `#ffffff` quiet zone with at least 8–10dp padding so phone and desktop cameras scan reliably.
 
 ## E-Ink Design Philosophy (Evolving Beyond Mudita Mindful Design)
+
+For [Kompakt launcher icons](design/EINK.md#kompakt-launcher-icons), keep the shared symbols and use the device’s lighter 3.33-unit strokes on a 108-unit tile in both themes.
 
 We use Mudita Mindful Design (`com.mudita:MMD`) as a pragmatic E-Ink foundation, **not as gospel**. Where Mudita's stock conventions conflict with Atlify's cleaner monochrome geometry or standard affordances, Atlify's standard wins:
 
@@ -213,3 +215,7 @@ We use Mudita Mindful Design (`com.mudita:MMD`) as a pragmatic E-Ink foundation,
 - **App Pages:** Surface the **Latest release** version and link prominently in the hero header alongside status, license, and platforms.
 - **Screenshots:** Follow the site's active Light/Dark theme automatically (`useIsDark()`). Never use split-screen drag sliders or artificial light/dark frame toggles around a single static screenshot.
 - **Voice:** Plain, concrete, technical prose. No marketing slogans, no wave numbering in UI copy, and **no em dashes**.
+
+## Windows launchers
+
+Run `pwsh -File standards/scripts/windows-icons.ps1` in the sibling workspace to refresh existing desktop, Start and pinned shortcuts. It selects the current taskbar theme and preserves custom arguments. Pass `-Theme Light` or `-Theme Dark` to override it. Shell shortcuts store one icon path, so run it again after switching the shell theme.

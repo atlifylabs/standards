@@ -4,6 +4,8 @@
 
 Start with a question for each operation. **Would doing it tomorrow still be correct?** Receiving a draft tomorrow is useful. Replaying yesterday's mouse click, unlock request or send button can be harmful.
 
+**Heim stays awake so your other devices don’t have to.** With the [scoped preview](rfcs/RFC-0004-personal-home-node.md#atlify-home-preview), an owner can approve several apps on one computer and revoke them together. Every installation still gets a separate identity. The apps stay standalone and keep their direct connections.
+
 ## The smallest useful network
 
 One device must be useful on its own. Two approved devices can work together immediately. A third, always-on device gives them a way to exchange durable changes without being awake together. Each app chooses what can be replicated. Each user chooses whether to do so.
@@ -92,6 +94,10 @@ The names for the new utilities are proposals. Try notes inside Ark and personal
 
 ## Failure, trust and recovery
 
+[Heim on Android](rfcs/RFC-0004-personal-home-node.md#independent-phone-apps) owns the home and approves new installations. Heim on Windows requests access for selected apps, shows aggregate storage and can remove approvals. Lytt and Skriv request only their own collections. Each app can still sync directly or run without either manager.
+
+The [one-time owner kit](rfcs/RFC-0004-personal-home-node.md#lost-owner-phone) restores authority and the collection root on the same home. Store the file and code separately. Review surviving computer grants and enroll phone apps again. Preserve independent backups of app data and the server.
+
 - **Trust groups.** Give each app and data set its own content secret. Give each device its own endpoint identity. Transfer membership through a trusted private channel and verify the destination. An agent, a friend's laptop or a guest on the same LAN does not inherit membership.
 - **What Heim can see.** Heim v1 can see app names, opaque namespaces, endpoint IDs, timing, sizes and hashes. Every allowed endpoint can access node-wide ciphertext and blob storage. Use a separate node for each trust group today. Scope grants and quotas before guest or shared-board replication.
 - **Conflicts.** Keep origin revisions stable across transports. Use causal edits for collaborative data, explicit versions for resets and concurrent heads for uncertain merges. Never choose a winner by upload time or longest playback position alone. Keep deletions until every retained peer has observed them or must start from a new checkpoint.
@@ -104,7 +110,8 @@ The names for the new utilities are proposals. Try notes inside Ark and personal
 | Stage | Evidence required |
 |---|---|
 | Available today | Existing app-specific peer protocols, relay fallback where configured, Heim 0.2 node-wide encrypted storage, and an aggregate home display snapshot. The released apps still use their existing sync paths. |
-| Engineering preview | Use [disposable profiles](examples/heim/README.md) to exercise the SDK client with the released daemon. Test one offline writer, restart, interruption, retries, quota, revocation, wrong-app isolation and concurrent Ark edits. Keep real profiles disconnected. |
+| Scoped preview | On a new local home, scan the temporary setup code once. Review a computer’s app requests as a group. Lytt publishes progress on foreground and playback changes, and Windows reads it later. Ark notes and Skriv drafts use separate collections. Each app starts paused. |
+| Released daemon with preview clients | Use [disposable profiles](examples/heim/README.md) to exercise the SDK client with the released daemon. Test one offline writer, restart, interruption, retries, quota, revocation, wrong-app isolation and concurrent Ark edits. Keep real profiles disconnected. |
 | First product pilot | Choose Lytt listening state first. Confirm stable media identity, explicit resets, no autoplay, no library erasure on an empty response, battery cost and optional disconnect. Then enable Skriv draft sync after account binding and clear/delete tests. |
 | Before wider adoption | Add scoped grants, rotation, bounded retention, checkpoint restore, storage accounting and visible per-app controls. Require a verified peer receipt for *Delivered*. Keep encrypted file staging and saved clipboard history gated until expiry is enforced. |
 

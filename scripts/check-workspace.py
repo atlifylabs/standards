@@ -12,8 +12,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 IDENTITY = "kongeskog <330192975+kongeskog@users.noreply.github.com>"
 ANDROID = {
-    "gnist": ("", "com.kongeskog.car"),
-    "hvisk": ("", "com.kongeskog.still"),
+    "gnist": ("", "com.atlify.gnist"),
+    "hvisk": ("", "com.atlify.hvisk"),
     "lytt": ("apps/android", "com.atlify.lytt"),
     "skriv": ("android", "com.atlify.skriv"),
 }
@@ -34,7 +34,12 @@ def published_refs(repo):
     lines = git(repo, "ls-remote", "--refs", "--heads", "--tags", "origin").splitlines()
     refs = {name: oid for oid, name in (line.split("\t") for line in lines)}
     if "refs/heads/main" not in refs:
-        raise ValueError("origin did not advertise main")
+        # A new project may still be using its initial topic branch. Require a
+        # real default branch and keep every published head and tag in scope.
+        advertised = git(repo, "ls-remote", "--symref", "origin", "HEAD")
+        default = re.search(r"^ref: (refs/heads/[^\s]+)\tHEAD$", advertised, re.M)
+        if not default or default[1] not in refs:
+            raise ValueError("origin did not advertise a default branch")
     tags = [oid for name, oid in refs.items() if name.startswith("refs/tags/")]
     for oid in tags:
         # A lightweight tag points directly at a commit. Check every tagger
@@ -58,7 +63,23 @@ def history(repo, *, published=False):
     """Count each reachable commit once without printing identities or messages."""
     if git(repo, "rev-parse", "--is-shallow-repository") == "true":
         raise ValueError("fetch full history before auditing")
-    tips = published_refs(repo) if published else ["refs/remotes/origin/main"]
+    if published:
+        tips = published_refs(repo)
+    else:
+        main = "refs/remotes/origin/main"
+        default = "refs/remotes/origin/HEAD"
+        refs = git(repo, "for-each-ref", "--format=%(refname)", main, default).splitlines()
+        if main in refs:
+            tips = [main]
+        elif default in refs:
+            target = git(repo, "symbolic-ref", default)
+            if not target.startswith("refs/remotes/origin/") or target not in git(
+                repo, "for-each-ref", "--format=%(refname)", target
+            ).splitlines():
+                raise ValueError("invalid origin default branch")
+            tips = [target]
+        else:
+            raise ValueError("fetch origin and set its remote HEAD before auditing")
     log = git(repo, "log", "--format=%an <%ae>%x00%cn <%ce>%x00%B%x00", *tips, "--")
     fields = log.split("\0")
     commits = identities = trailers = 0
@@ -128,7 +149,7 @@ def showcase_assets(catalog):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--history", action="store_true", help="also check origin/main identities and co-author lines")
+    parser.add_argument("--history", action="store_true", help="audit origin/main or the tracked origin default when main is absent")
     parser.add_argument("--published", action="store_true",
                         help="audit all live origin branches and tags using already fetched objects")
     parser.add_argument("--releases", action="store_true", help="require checkout versions to equal published web badges")
@@ -184,3 +205,13 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+    # The server release badge and preview manager have independent version numbers.
+    if repo.name == "heim" and (repo / "clients/android").is_dir():
+        app = repo / "clients/android"
+        gradle = (app / "app/build.gradle.kts").read_text()
+        if field(gradle, r'applicationId\s*=\s*"([^"]+)"') != "com.atlify.heim":
+            raise ValueError("Heim Android package changed")
+        props = (app / "gradle.properties").read_text()
+        manager = tomllib.loads((repo / "clients/heim-ffi/Cargo.toml").read_text())
+        if field(props, r"^versionName=(.+)$") != manager["package"]["version"]:
+            raise ValueError("Heim manager versions differ")

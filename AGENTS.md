@@ -21,6 +21,7 @@ All repositories live as siblings under a single parent directory (`atlifylabs/`
 | `skriv` | Write — SMS/MMS E-Ink Android + GPUI desktop sync | Apache-2.0 |
 | `tavle` | Board — P2P human + AI agent workspace (GPUI, CLI, iOS) | Apache-2.0 |
 | `lytt` | Listen — Synced music & podcast player (GPUI + E-Ink Android) | Apache-2.0 |
+| `ark` | Paper — local Markdown notes with optional Heim replication (desktop preview) | Apache-2.0 |
 | `heim` | Home — Always-on blind encrypted replica daemon (Linux/Pi/Lightsail) | Apache-2.0 |
 | `gnist` | Spark — Offline-first BLE Tesla phone key & E-Ink remote | Apache-2.0 |
 | `hvisk` | Whisper — E-Ink Signal client (`libsignal` + RingRTC) | GPL-3.0 |

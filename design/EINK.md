@@ -18,6 +18,16 @@ Our E-Ink standard builds on **Mudita Mindful Design (MMD)** (`com.mudita:MMD:1.
 - **Redraw discipline:** Make every periodic update explicit (e.g. tick clocks on the minute, never redraw while backgrounded).
 - **Calm settings:** A settings row is a label and a control — avoid explanatory paragraphs unless clarifying an irreversible action.
 
+## Kompakt launcher icons
+
+Keep the symbol from the [shared SVGs](../assets/logos). Android uses a 108 × 108 viewport and a rounded square that reaches the edges. The outside corner radius is 25.67 units. Both the frame and the symbol use a 3.33-unit line after scaling, about two pixels at 64 × 64. The small spaces inside the record and around the message lines should remain open.
+
+Run `./standards/scripts/sync-brand.py --write` from the workspace root. The generator compensates for Android scaling the strokes inside a vector group. It emits the same geometry with reversed ink and canvas colors in `drawable-night`. Changing the website’s stroke weight leaves the Android weight intact.
+
+This Android 12 comparison shows the original Kompakt icons, the heavier branding pass, and the current light and dark resources from the APKs. Heim first appeared in the heavier set.
+
+![Skriv, Lytt, Gnist, Hvisk and Heim launcher icons at 64 pixels](kompakt-launchers.png)
+
 ## Shared Components (`com.atlify:eink-ui` + `:scanner` + `:runtime`)
 
 Prefer these exports where they fit. Migrate app-local components one screen at a time with Light and Dark captures on the target device.

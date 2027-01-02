@@ -23,6 +23,8 @@ New custom application protocols MUST use the domain-anchored prefix `/atlify/`:
 | `skriv` | `/kongeskog/skriv/pair/1` | Forward pairing |
 | `skriv` | `/kongeskog/skriv/rpair/1` | Reverse pairing |
 | `heim` | `/atlify/heim/replica/1` | Blind replica envelope and blob RPCs |
+| `heim` | `/atlify/heim/access/1` | Preview owner claim, approval, delivery, confirmation and group revocation |
+| `heim` | `/atlify/heim/replica/2` | Preview collection-scoped envelope RPCs |
 | `tavle` | `/atlify/tavle/sync/1` | Causal-DAG anti-entropy event log reconciliation |
 | `tavle` | `/atlify/tavle/quorum/1` | Majority-quorum distributed task lease consensus |
 | `lytt` | `/atlify/lytt/sync/1` | Music/podcast catalog, playlist & playback state sync |

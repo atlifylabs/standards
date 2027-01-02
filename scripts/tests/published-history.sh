@@ -53,3 +53,16 @@ git update-ref -d refs/heads/side
 reject "2 distinct commits, 1 identity mismatches, 1 co-author lines"
 git tag -d side-tip >/dev/null
 audit published
+
+# A private preview can start on a topic branch without main. Neither
+# audit may silently fall back to the current working tree.
+git branch -m preview
+git update-ref -d refs/remotes/origin/main
+if audit offline >"$tmp/result" 2>&1; then
+    echo "Offline audit accepted a missing remote default" >&2
+    exit 1
+fi
+git update-ref refs/remotes/origin/preview HEAD
+git symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/preview
+audit offline
+audit published

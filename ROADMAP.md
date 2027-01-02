@@ -45,7 +45,8 @@ The platform has four reusable layers. Products adopt the pieces they need. See 
 - [ ] Exercise app signing and update verification with clean installs and older clients. Keep manual downloads available.
 - [ ] Run an ambient E-Ink display from a local aggregate Heim snapshot. Show the last successful observation time and handle stale readings.
 - [x] Demonstrate encrypted catch-up with two disposable clients, a restarted Heim 0.2 daemon and conflicting Ark revisions. See [RFC-0004](rfcs/RFC-0004-personal-home-node.md).
-- [ ] Pilot optional Lytt progress and Skriv draft sync. Show local, stored and received states separately. Keep the current peer paths available.
+- [x] Exercise opt-in playback checkpoints in Lytt, text-only draft histories in Skriv, and Markdown revisions in Ark with isolated clients. These are development previews. Existing peer paths remain available.
+- [ ] Pilot recovery, key rotation, bounded history and interrupted transfers on a test home before enabling sync with personal data.
 - [ ] Validate a recovery checkpoint and key rotation before enabling a personal archive or inviting additional users.
 
 ## Wave 2 — Independent Ecosystem
