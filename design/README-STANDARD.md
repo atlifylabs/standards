@@ -41,4 +41,4 @@ Repository READMEs are **developer-oriented**, **beautifully structured**, and f
 Apache-2.0. See [LICENSE](./LICENSE).
 ~~~~
 
-For example, write `Tavle (Board)` after the product mark. Keep platform and infrastructure titles in English. Start the blockquote with the technical summary.
+For example, write `Tavle (Board)` after the product mark. Keep platform and infrastructure titles in English. Use the blockquote to explain what the project does. Follow the [public description guidelines](../BRANDING.md#public-descriptions) and put dependency, device and service details in Architecture or Technical Notes.

@@ -1,8 +1,9 @@
 # Atlify — Unified Agent & Local Development Guide
 
 This document is the canonical engineering playbook for all repositories in `atlifylabs`.
+For project descriptions and marketing, follow [Public descriptions](./BRANDING.md#public-descriptions). Lead with what the project does and keep third-party details in technical sections.
 Visual design tokens, component rules, and E-Ink/web conventions live in [`DESIGN.md`](./DESIGN.md).
-Iroh 1.7 P2P transport conventions, relay wiring, and mobile/FFI checklists live in [`IROH.md`](./IROH.md).
+See the [transport guide](./IROH.md) for peer-to-peer connections, relay wiring and mobile integration.
 The centralized release process, secrets matrix, and tagging checklist live in [`RELEASING.md`](./RELEASING.md).
 
 ## 1. Repository Topology
@@ -17,14 +18,14 @@ All repositories live as siblings under a single parent directory (`atlifylabs/`
 | `android` | Shared Kotlin/Compose modules (`:core`, `:runtime`, `:scanner`, `:eink-ui`, `:ui`) | Apache-2.0 |
 | `apple` | Shared Swift / SwiftUI packages for macOS & iOS | Apache-2.0 |
 | `web` | `atlify.com` SolidJS + Vite + `@atlify/ui` site, `/status` relay dashboard, Vercel serverless APIs | Apache-2.0 |
-| `relay` | Iroh relay infrastructure (deployment scripts, systemd, metrics agent, smoke test) | Apache-2.0 |
+| `relay` | Atlify network relays (deployment scripts, systemd, metrics agent, smoke test) | Apache-2.0 |
 | `skriv` | Write — SMS/MMS E-Ink Android + GPUI desktop sync | Apache-2.0 |
 | `tavle` | Board — P2P human + AI agent workspace (GPUI, CLI, iOS) | Apache-2.0 |
 | `lytt` | Listen — Synced music & podcast player (GPUI + E-Ink Android) | Apache-2.0 |
 | `ark` | Paper — local Markdown notes with optional Heim replication (desktop preview) | Apache-2.0 |
-| `heim` | Home — Always-on blind encrypted replica daemon (Linux/Pi/Lightsail) | Apache-2.0 |
-| `gnist` | Spark — Offline-first BLE Tesla phone key & E-Ink remote | Apache-2.0 |
-| `hvisk` | Whisper — E-Ink Signal client (`libsignal` + RingRTC) | GPL-3.0 |
+| `heim` | Home — Self-hosted storage for encrypted changes | Apache-2.0 |
+| `gnist` | Spark — Offline Bluetooth phone key and E-Ink remote | Apache-2.0 |
+| `hvisk` | Whisper — Private messaging and voice calls for E-Ink phones | GPL-3.0 |
 
 ### Agent Context Best Practices
 - **Do not duplicate global rules into every crate or repo.** Keep org-wide rules here (`standards/AGENTS.md`) and visual rules in `standards/DESIGN.md`.

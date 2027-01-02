@@ -20,6 +20,7 @@ Just as Atlify shares native UI components per OS across `sdk` (`atlify-gpui`), 
 - **Palette:** Quiet monochrome matching `atlify-gpui` (white/near-black canvas, subtle elevated surface, `1px` hairlines, restrained semantic green/blue/amber/red status dots). Always support System, Light, and Dark modes with zero flash on load.
 - **Typography:** Geist (UI) and Geist Mono (versions, commands, protocols, metadata).
 - **Voice & Copy:** Write like a calm engineer explaining a well-made tool to another person. Prefer short, direct sentences and plain periods. Avoid em dashes, exclamation-mark hype, buzzwords, and internal metaphors.
+- Apply the [public description guidelines](../BRANDING.md#public-descriptions) to the homepage, app catalog, metadata, diagram labels and image descriptions. Link to technical documentation for compatibility and setup details.
 - **Editorial Screenshots (Never Dump):**
   - Never dump a raw wall of 10+ screenshots onto a page. Curate 1 primary hero moment plus 2–3 intentional feature spotlights with clear explanations, placing additional screens behind an optional collapsed drawer.
   - Screenshots follow the site's active Light/Dark theme automatically (via `useIsDark()`), smoothly crossfading between real Light and Dark app captures. Never use gimmicky split-sliders or per-image theme toggles.
