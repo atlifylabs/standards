@@ -20,7 +20,7 @@ Our E-Ink standard builds on **Mudita Mindful Design (MMD)** (`com.mudita:MMD:1.
 
 ## Kompakt launcher icons
 
-Keep the symbol from the [shared SVGs](../assets/logos). Android uses a 108 × 108 viewport and a rounded square that reaches the edges. The outside corner radius is 25.67 units. Both the frame and the symbol use a 3.33-unit line after scaling, about two pixels at 64 × 64. The small spaces inside the record and around the message lines should remain open.
+Keep the symbol from the [shared SVGs](../assets/logos). Android uses a 108 × 108 viewport and a rounded square that reaches the edges. The outside corner radius is 25.67 units. Both the frame and the symbol use a 3.33-unit line after scaling, about two pixels at 64 × 64. Keep the spaces inside Lytt’s earcups and between Skriv’s message lines open. Hvisk uses its original round speech bubble with a short tail at the lower left.
 
 Run `./standards/scripts/sync-brand.py --write` from the workspace root. The generator compensates for Android scaling the strokes inside a vector group. It emits the same geometry with reversed ink and canvas colors in `drawable-night`. Changing the website’s stroke weight leaves the Android weight intact.
 
