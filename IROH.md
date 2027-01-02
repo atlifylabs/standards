@@ -38,7 +38,7 @@ Formal specifications live in [`RFC-0001`](./rfcs/RFC-0001-iroh-transport-and-re
 5. **Direct vs relayed observability**:
    - Inspect paths via `conn.paths()` (`p.is_selected() && p.is_ip()` vs `p.is_relay()`, `p.rtt()`) and `conn.paths_stream()` / `conn.path_events()` for UI status indicators.
 6. **Mobile & FFI resilience (Android / iOS)**:
-   - On Android, host always-on sync endpoints in a silent `IMPORTANCE_LOW` Foreground Service (`START_STICKY`), forward `ConnectivityManager.NetworkCallback` events to `endpoint.network_change().await`, and surface MediaTek DuraSpeed allowlist guidance on Kompakt/MuditaOS.
+   - On Android, host always-on sync endpoints in a silent `IMPORTANCE_LOW` Foreground Service (`START_STICKY`), forward `ConnectivityManager.NetworkCallback` events to `endpoint.network_change().await`, and surface MediaTek DuraSpeed allowlist guidance on phones running MuditaOS.
    - Across BoltFFI (match the exact crate version for each target), clone the `Arc`/server handle and drop all Rust `Mutex` guards **before** calling `rt.block_on(...)` or invoking Kotlin/Swift callbacks to prevent re-entrant deadlocks. Keep generated FFI classes in `proguard-rules.pro`.
    - On iOS, link `-framework Network`; on macOS, enable both client and server App Sandbox network entitlements.
 7. **Application-layer E2E for blind replicas (`heim`)**:

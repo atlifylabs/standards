@@ -22,7 +22,7 @@ Use `atlifylabs/<slug>` (future `atlify/<slug>`) and omit a redundant `atlify-` 
 
 - `Skriv (Write) · Text from your E-Ink phone or desktop with peer-to-peer sync for SMS, MMS and drafts`
 - `Tavle (Board) · A decentralized workspace where people and AI agents share conversations, files and tasks`
-- `Lytt (Listen) · An offline-first music and podcast player that syncs playlists, queues and playback position across devices`
+- `Lytt (Listen) · An offline-first music and podcast player with a shared library and separate downloads on each device`
 - `Heim (Home) · A self-hosted node that keeps encrypted changes available when your devices are online at different times`
 - `Gnist (Spark) · An offline Bluetooth phone key and E-Ink remote for compatible vehicles`
 - `Hvisk (Whisper) · Private messaging and voice calls in a minimalist interface for E-Ink Android phones`

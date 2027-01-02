@@ -12,7 +12,7 @@ One device must be useful on its own. Two approved devices can work together imm
 
 ```mermaid
 flowchart LR
-    A["Kompakt<br/>App data and keys"]
+    A["Phone<br/>App data and keys"]
     B["Desktop<br/>App data and keys"]
     H[("Heim • optional<br/>Encrypted changes and files")]
     R["Relay • optional<br/>Forwards live traffic"]
@@ -56,7 +56,7 @@ A machine can serve several roles in separate processes. A desktop can run Heim,
 
 ```mermaid
 sequenceDiagram
-    participant P as Kompakt
+    participant P as Phone
     participant H as Heim
     participant D as Laptop
     Note over D: Asleep

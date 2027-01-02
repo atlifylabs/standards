@@ -38,6 +38,7 @@
 | [`RFC-0002`](./rfcs/RFC-0002-identity-and-pairing.md) | Ed25519 identity, `atlify1_...` tickets, and end-to-end encryption |
 | [`RFC-0003`](./rfcs/RFC-0003-releases-and-updates.md) | `releases.atlify.com` routing, minisign manifests, and deterministic mobile build numbers |
 | [`RFC-0004`](./rfcs/RFC-0004-personal-home-node.md) | Heim storage for encrypted changes between devices |
+| [`RFC-0005`](./rfcs/RFC-0005-offline-files.md) | Offline files, streaming and independent downloads in Lytt and future Ark attachments |
 
 ## Brand Assets & Scripts
 
